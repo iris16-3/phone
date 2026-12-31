@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone Foundry — Phone Maker</title>
+<style>
+:root{--bg:#0c1018;--panel:#151c28;--panel2:#1b2533;--line:#2a3749;--text:#edf3fb;--muted:#91a0b4;--accent:#72d6c3;--accent2:#9a8cff;--danger:#ff7185;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#233044 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1180px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.logo{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#101722;font-size:22px;font-weight:900}.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase}.top h1{font-size:22px;margin:1px 0}.save-state{font-size:12px;color:var(--muted);padding:8px 12px;border:1px solid var(--line);border-radius:99px}
+.hero{padding:25px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(120deg,#1b2937,#171d2b);margin-bottom:20px}.hero h2{font-size:clamp(24px,4vw,34px);margin:4px 0 8px}.hero p{color:var(--muted);margin:0;max-width:680px}
+.tabs{display:flex;gap:8px;padding:5px;background:#101722;border:1px solid var(--line);border-radius:14px;width:max-content;max-width:100%;margin-bottom:20px}.tab{border:0;background:transparent;color:var(--muted);padding:11px 16px;border-radius:10px;font-weight:650}.tab.active{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+.subhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0}.subhead h3{margin:0;font-size:19px}.muted{color:var(--muted)}.small{font-size:12px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:11px;font-weight:650}.btn.primary{background:var(--accent);color:#0d1920;border-color:transparent}.btn.ghost{background:transparent}.btn.danger{color:var(--danger)}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:13px}.tile{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:17px;min-height:145px;display:flex;flex-direction:column;gap:10px;text-align:left;color:var(--text)}.tile:hover{border-color:#6b8c9a;transform:translateY(-1px)}.tile-icon{width:38px;height:38px;border-radius:12px;background:#253746;display:grid;place-items:center;font-size:19px}.tile strong{font-size:16px}.tile-foot{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:auto}
+.empty{border:1px dashed #405066;border-radius:18px;padding:34px 18px;text-align:center;color:var(--muted)}.empty .big{font-size:30px;margin-bottom:7px}
+.detail-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}.back{width:38px;height:38px;border-radius:12px}.detail-head h3{margin:0;font-size:21px}.detail-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}.panel h4{margin:0 0 14px;font-size:15px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted);font-weight:650}.field input,.field select{width:100%;background:#0f1621;border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--text);outline:none}.field input:focus,.field select:focus{border-color:var(--accent)}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}.item-list{display:grid;gap:9px}.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;background:#111925;border:1px solid var(--line);border-radius:13px}.item-main{min-width:0}.item-main strong{display:block}.item-main span{font-size:12px;color:var(--muted)}.item-actions{display:flex;gap:7px;flex-shrink:0}.chip{font-size:11px;color:var(--accent);border:1px solid #31534f;background:#152b2b;padding:4px 8px;border-radius:99px}
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.stat{font-size:11px;background:#202c3b;color:#bdcadd;padding:4px 7px;border-radius:7px}
+.hidden{display:none!important}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#e9fff8;color:#10231f;padding:10px 16px;border-radius:99px;font-weight:700;box-shadow:0 8px 30px #0008;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
+@media(max-width:620px){.app{padding:15px}.top{align-items:flex-start}.save-state{font-size:10px}.hero{padding:20px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.tabs{width:100%}.tab{flex:1;padding:10px 8px;font-size:13px}.subhead{align-items:flex-start}.subhead .btn{white-space:nowrap}.item{align-items:flex-start}.item-actions{flex-direction:column}.tile{min-height:130px}}
+.tile{min-height:165px}.tile-open{min-height:90px}.panel .field{min-width:0}.storage-row{margin-bottom:8px}
+@media(max-width:620px){.tile{min-height:150px}}
+
+.pick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pick-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pick-field>label{font-size:12px;color:var(--muted);font-weight:650}
+.component-pick-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:65px;text-align:left;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#101925;color:var(--text)}
+.component-pick-btn:hover{border-color:var(--accent)}
+.pick-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pick-copy strong{font-size:13px;overflow-wrap:anywhere}
+.pick-copy small{font-size:11px;color:var(--muted)}
+.pick-arrow{font-size:12px;color:var(--accent);white-space:nowrap}
+.component-picker-layer{position:absolute;inset:0;background:#070c14eF;z-index:5;display:grid;place-items:center;padding:12px;border-radius:18px}
+.component-picker{width:min(480px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid #405066;border-radius:16px;padding:16px}
+.picker-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.picker-head h3{margin:3px 0 0;font-size:19px}
+.picker-brand-list,.picker-component-list{display:grid;gap:8px;margin-top:10px}
+.picker-brand,.picker-component{display:flex;align-items:center;gap:11px;width:100%;padding:12px;text-align:left;background:#101925;color:var(--text);border:1px solid var(--line);border-radius:12px}
+.picker-brand:hover,.picker-component:hover{border-color:var(--accent)}
+.picker-brand span:nth-child(2),.picker-component span{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.picker-brand small,.picker-component small,.selected-other small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.picker-brand b,.picker-component b{color:var(--accent)}
+.picker-brand-title{margin:12px 0 8px}
+.storage-choice{display:flex;align-items:end;gap:9px;margin-bottom:9px}
+.storage-choice .pick-field{flex:1}
+.selected-other{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#101925}
+.selected-other span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.selected-other strong{font-size:13px}
+@media(max-width:620px){.pick-grid{grid-template-columns:1fr}.component-picker-layer{padding:7px}.storage-choice{align-items:stretch}.storage-choice .btn{align-self:end}}
+
+.sim-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}.sim-card{appearance:none;text-align:left;min-width:0;aspect-ratio:1/0.82;border:1px solid #344257;border-radius:15px;background:linear-gradient(145deg,#192637,#111a27);color:inherit;padding:14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;cursor:pointer}.sim-card strong{font-size:13px;color:#dce7f4}.sim-card b{font-size:clamp(19px,4vw,26px);line-height:1.15;overflow-wrap:anywhere}.sim-card small{font-size:11px;color:#9aacc0}.sim-icon{font-size:19px;color:#8edbd0;margin-bottom:3px}.sim-status{grid-column:1/-1;aspect-ratio:auto;min-height:95px;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}.sim-status .sim-icon{font-size:27px;margin:0;width:36px}.sim-status b,.sim-status small{display:block}.sim-status b{font-size:18px}.sim-status.is-off{border-color:#744b50;background:linear-gradient(145deg,#30202a,#171923)}.sim-app-panel{margin-top:8px}.active-app-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.camera-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.warning-text{color:#f0b65d}.success-text{color:#70d6a0}@media(min-width:700px){.sim-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.sim-status{grid-column:span 2;aspect-ratio:1/0.82;flex-direction:column;align-items:flex-start}.sim-status .sim-icon{width:auto}}
+
+.sim-grid{display:grid;grid-template-columns:repeat(5,minmax(112px,1fr));gap:8px;margin:10px 0 16px;overflow-x:auto;padding-bottom:5px}
+.sim-card{appearance:none;text-align:left;min-width:0;min-height:112px;aspect-ratio:auto;border:1px solid #344257;border-radius:12px;background:linear-gradient(145deg,#192637,#111a27);color:inherit;padding:10px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;cursor:pointer}
+.sim-card strong{font-size:11px;color:#dce7f4}.sim-card b{font-size:clamp(15px,2vw,20px);line-height:1.15;overflow-wrap:anywhere}.sim-card small{font-size:9px;line-height:1.25;color:#9aacc0}.sim-icon{font-size:16px;color:#8edbd0;margin-bottom:1px}
+.sim-status{grid-column:auto;min-height:112px;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}.sim-status .sim-icon{font-size:17px;margin:0;width:auto}.sim-status b,.sim-status small{display:block}.sim-status b{font-size:14px}.sim-status.is-off{border-color:#744b50;background:linear-gradient(145deg,#30202a,#171923)}
+.sim-app-panel{margin-top:8px}.active-app-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.camera-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.warning-text{color:#f0b65d}.success-text{color:#70d6a0}
+@media(max-width:700px){.sim-grid{grid-template-columns:repeat(5,minmax(112px,1fr));}.sim-card{min-height:108px;padding:8px}}
+
+.app-performance{margin:12px 0;padding:12px;border:1px solid #344257;border-radius:12px;background:#101a27;display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:center}
+.app-performance>strong{font-size:24px;color:#8edbd0;font-variant-numeric:tabular-nums}
+.app-performance .performance-track{grid-column:1/-1;height:7px;border-radius:99px;background:#2a3545;overflow:hidden}
+.app-performance .performance-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d69a48,#20a47a)}
+.app-performance>small{grid-column:1/-1}
+
+.requirement-warning{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:#e6b75b;padding:8px 0;font:inherit;font-size:13px;font-weight:650;text-align:left;cursor:pointer}
+.sim-info-overlay{position:fixed;inset:0;z-index:1000;background:#050a12c9;display:grid;place-items:center;padding:18px}
+.sim-info-popup{width:min(440px,100%);max-height:min(80vh,680px);overflow:auto;background:#172130;border:1px solid #405066;border-radius:18px;box-shadow:0 22px 80px #000b;padding:18px}
+.sim-info-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:17px}
+.sim-info-body{padding:14px 0}
+.sim-info-foot{display:flex;justify-content:flex-end}
+.camera-score{font-size:38px;font-weight:800;color:#8edbd0;font-variant-numeric:tabular-nums}
+.requirement-detail-list{display:grid;gap:8px;margin-top:12px}
+.requirement-detail-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;background:#101a27;border:1px solid #344257;border-radius:10px}
+.requirement-detail-row small{display:block;color:#aab8ca;font-size:11px;margin-top:3px}
+
+.sim-info-overlay{position:fixed!important;inset:0!important;z-index:99999!important;isolation:isolate}
+.sim-info-popup{position:relative;z-index:100000}
+
+#overallPerformanceCard{cursor:pointer;text-align:left;width:100%}
+#overallPerformanceCard:focus-visible{outline:2px solid #8edbd0;outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top"><div class="logo"><div class="mark">✦</div><div><div class="eyebrow">Your technology studio</div><h1>Phone Foundry</h1></div></div><div class="save-state" id="saveState">● Auto-save on</div></header>
+ <nav class="tabs"><button class="tab active" data-tab="phones">▣ &nbsp; Phone Brands</button><button class="tab" data-tab="components">◈ &nbsp; Component Brands</button><button class="tab" data-tab="apps">▧ &nbsp; App Brands</button><button class="tab" data-tab="play">▶ &nbsp; Play Mode</button></nav>
+ <main id="view"></main>
+</div><div class="toast" id="toast">Saved</div>
+<script>
+const KEY='phoneFoundry_v1';
+const blank=()=>({phoneBrands:[],componentBrands:[],appBrands:[]});
+let data;try{data=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){data=blank()}
+// Add app-brand storage to existing saves and seed the preset app library once.
+if(!Array.isArray(data.appBrands))data.appBrands=[];
+if(!Array.isArray(data.playSessions))data.playSessions=[];
+if(!data.basicAppsPresetDeleted&&!data.appBrands.some(b=>b.preset==='basic-apps')){
+ const req=(key,label,value,unit='',higher=true)=>({key,label,value,unit,mustBeOrHigher:higher});
+ const cameraApps=[
+  {key:'processing',label:'Processor · Processing Power',value:'25',unit:'points'},
+  {key:'cameraOpt',label:'Processor · Camera Optimization',value:'30',unit:'points'},
+  {key:'efficiency',label:'Processor · Power Efficiency',value:'20',unit:'points'},
+  {key:'rendering',label:'Processor · Rendering Power',value:'20',unit:'points'},
+  {key:'ram',label:'RAM capacity',value:'4',unit:'GB'},
+  {key:'rearMain_mp',label:'Rear Main · Megapixels',value:'12',unit:'MP'},
+  {key:'rearMain_sensorSize',label:'Rear Main · Sensor size',value:'1/2.0',unit:'inch format',higher:false},
+  {key:'ultrawide_mp',label:'Rear Ultra-wide · Megapixels',value:'8',unit:'MP'},
+  {key:'telephoto_mp',label:'Rear Telephoto · Megapixels',value:'8',unit:'MP'},
+  {key:'front_mp',label:'Front · Megapixels',value:'8',unit:'MP'}
+ ];
+ const socialApps=[
+  req('processing','Processor · Processing Power','15','points'),
+  req('rendering','Processor · Rendering Power','15','points'),
+  req('cameraOpt','Processor · Camera Optimization','15','points'),
+  req('efficiency','Processor · Power Efficiency','20','points'),
+  req('ram','RAM capacity','4','GB'),
+  req('storage','Available storage capacity','2','GB')
+ ];
+ const gameApps=[
+  req('processing','Processor · Processing Power','40','points'),
+  req('rendering','Processor · Rendering Power','45','points'),
+  req('efficiency','Processor · Power Efficiency','25','points'),
+  req('ram','RAM capacity','8','GB'),
+  req('refresh','Display · Refresh rate','60','Hz'),
+  req('storage','Available storage capacity','5','GB')
+ ];
+ data.appBrands.push({id:id(),name:'Basic Apps',description:'Preset starter applications. Edit these requirements or add your own apps.',preset:'basic-apps',apps:[
+  {id:id(),name:'Camera',description:'Photo and video capture app.',storageCost:'0.2',batteryConsumptionPerMinute:'2.5',maxBatteryConsumptionPerMinute:'5',requirements:cameraApps.map(x=>({...x,mustBeOrHigher:x.higher!==false}))},
+  {id:id(),name:'Social Media',description:'Social networking, feeds, photos, and messaging.',storageCost:'0.5',batteryConsumptionPerMinute:'1.5',maxBatteryConsumptionPerMinute:'3',requirements:socialApps.map(x=>({...x,mustBeOrHigher:true}))},
+  {id:id(),name:'Game',description:'General mobile game performance profile.',storageCost:'1.0',batteryConsumptionPerMinute:'3.5',maxBatteryConsumptionPerMinute:'7',requirements:gameApps.map(x=>({...x,mustBeOrHigher:true}))}
+ ]});
+ try{localStorage.setItem('phoneFoundry_v1',JSON.stringify(data))}catch(e){}
+}
+// Add battery-drain defaults to existing Basic Apps saves without overwriting
+// any value the user has already configured.
+const basicApps=data.appBrands.find(b=>b.preset==='basic-apps');
+if(basicApps){
+ const basicDrainDefaults={'Camera':'2.5','Social Media':'1.5','Game':'3.5'};
+ (basicApps.apps||[]).forEach(app=>{
+  if(app.batteryConsumptionPerMinute===undefined && basicDrainDefaults[app.name]!==undefined)
+   app.batteryConsumptionPerMinute=basicDrainDefaults[app.name];
+  if(app.maxBatteryConsumptionPerMinute===undefined)
+   app.maxBatteryConsumptionPerMinute=String(Number(app.batteryConsumptionPerMinute||0)*2);
+ });
+ try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
+}
+let tab='phones', selectedBrand=null, editing=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){
+ try{
+   localStorage.setItem(KEY,JSON.stringify(data));
+   $('#saveState').textContent='● Saved locally';
+   $('#toast').textContent='Saved successfully';
+   $('#toast').classList.add('show');
+   clearTimeout(save.timer);save.timer=setTimeout(()=>$('#toast').classList.remove('show'),1400);
+ }catch(err){
+   $('#saveState').textContent='● Save unavailable';
+   alert('The browser blocked local saving. Try opening this HTML file in your regular browser, not inside a restricted preview.');
+   throw err;
+ }
+}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function setTab(t){tab=t;selectedBrand=null;editing=null;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));render()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+function render(){if(selectedBrand){tab==='phones'?phoneBrandView():tab==='components'?componentBrandView():appBrandView();return}tab==='phones'?phoneHome():tab==='components'?componentHome():tab==='apps'?appHome():playHome()}
+function phoneHome(){const root=$('#view');root.innerHTML=`<div class="subhead"><div><h3>Your phone brands</h3><div class="muted small">Open a brand to create and manage its phone models.</div></div><button class="btn primary" id="addBrand">＋ New brand</button></div>${data.phoneBrands.length?`<div class="grid">${data.phoneBrands.map(b=>`<div class="tile"><button type="button" class="tile-open" data-open="${b.id}" style="all:unset;display:flex;flex-direction:column;gap:9px;cursor:pointer;flex:1"><div class="tile-icon">▣</div><strong>${esc(b.name)}</strong><span class="muted small">${esc(b.description||'Phone manufacturer')}</span><div class="tile-foot"><span>${b.phones.length} phone model${b.phones.length===1?'':'s'}</span><span>Open →</span></div></button><button class="btn danger" data-delete-brand="${b.id}">Delete brand</button></div>`).join('')}</div>`:`<div class="empty"><div class="big">▣</div><strong>No phone brands yet</strong><div class="small">Create your first brand to start designing phones.</div></div>`}`;
+$('#addBrand').onclick=()=>brandForm('phones');root.querySelectorAll('[data-open]').forEach(x=>x.onclick=()=>{selectedBrand=x.dataset.open;render()});root.querySelectorAll('[data-delete-brand]').forEach(x=>x.onclick=()=>{const b=data.phoneBrands.find(v=>v.id===x.dataset.deleteBrand);if(b&&confirm(`Delete phone brand "${b.name}" and all its phone models?`)){data.phoneBrands=data.phoneBrands.filter(v=>v.id!==b.id);save();render()}})}
+function createTestSet(){
+ const existing=data.componentBrands.some(b=>b.testPresetSet==='phone-foundry-test')||data.phoneBrands.some(b=>b.testPresetSet==='phone-foundry-test');
+ if(existing){alert('A Phone Foundry test set already exists. Delete the three generated component brands and the generated test phone brand first, then create a fresh set.');return}
+ const tiers=[
+  {key:'below',brand:'Test Components · Below Requirements',phone:'Below Requirements Test Phone',factor:.5,storage:2.5,ram:4,refresh:30,capacity:4000,wired:15,wireless:0,price:99},
+  {key:'match',brand:'Test Components · Matches Requirements',phone:'Matches Requirements Test Phone',factor:1,storage:5,ram:8,refresh:60,capacity:5000,wired:25,wireless:15,price:299},
+  {key:'above',brand:'Test Components · Exceeds Requirements',phone:'Exceeds Requirements Test Phone',factor:1.5,storage:7.5,ram:12,refresh:120,capacity:6000,wired:45,wireless:30,price:699}
+ ];
+ const cameras=[
+  ['main','Rear (Main)',12,'1/2.0"'],
+  ['ultra','Rear (Ultra-wide)',8,'1/3.0"'],
+  ['tele','Rear (Telephoto)',8,'1/3.0"'],
+  ['periscope','Rear (Periscope Telephoto)',8,'1/3.0"'],
+  ['macro','Rear (Macro)',8,'1/4.0"'],
+  ['depth','Rear (Depth)',8,'1/4.0"'],
+  ['mono','Rear (Monochrome)',8,'1/4.0"'],
+  ['front','Front',8,'1/3.0"']
+ ];
+ const generated=[];
+ tiers.forEach(t=>{
+  const brand={id:id(),name:t.brand,description:`Automatically generated testing components · ${t.key} tier`,components:[],testPresetSet:'phone-foundry-test',testTier:t.key};
+  const add=(type,name,stats)=>{const c={id:id(),name,type,stats};brand.components.push(c);return c.id};
+  const display=add('Display',`${t.key.toUpperCase()} Display`,{size:'6.7',resolution:'2400 × 1080',refresh:String(t.refresh),panel:'AMOLED',brightness:String(Math.round(2000*t.factor))});
+  const processor=add('Processor',`${t.key.toUpperCase()} Processor`,{processing:String(Math.round(40*t.factor)),rendering:String(Math.round(45*t.factor)),cameraOpt:String(Math.round(30*t.factor)),ai:String(Math.round(30*t.factor)),efficiency:String(Math.round(25*t.factor))});
+  const battery=add('Battery',`${t.key.toUpperCase()} Battery`,{capacity:String(t.capacity),wired:String(t.wired),wireless:String(t.wireless),cycleLossMah:'1.5'});
+  const ram=add('RAM',`${t.key.toUpperCase()} RAM`,{capacity:String(t.ram)});
+  const storage=add('Storage',`${t.key.toUpperCase()} Storage`,{capacity:String(t.storage),additionalCost:'0'});
+  add('Other',`${t.key.toUpperCase()} Extra Component`,{value:`${t.key} tier test component`});
+  const camIds={};
+  cameras.forEach(([slot,cameraType,mp,sensorSize])=>{
+   camIds[slot]=add('Camera Sensor',`${t.key.toUpperCase()} ${cameraType} Camera`,{cameraType,mp:String(Math.max(1,Math.round(mp*t.factor))),sensorSize});
+  });
+  data.componentBrands.push(brand);
+  generated.push({tier:t,brand,parts:{display,processor,battery,ram,storage,camIds}});
+ });
+ const phoneBrand={id:id(),name:'Phone Foundry · Test Phones',description:'Three automatically generated phones for comparing below, matching, and above app requirements.',phones:[],testPresetSet:'phone-foundry-test'};
+ generated.forEach(({tier,brand,parts})=>{
+  phoneBrand.phones.push({
+   id:id(),name:tier.phone,description:`Test device using ${brand.name}.`,
+   price:tier.price,
+   standbyBatteryConsumptionPerMinute:'0.08',
+   activeBatteryConsumptionPerMinute:'0.8',
+   builtInApps:[],
+   components:{
+    display:parts.display,processor:parts.processor,battery:parts.battery,ram:parts.ram,
+    cameras:{main:parts.camIds.main,front:parts.camIds.front,ultra:parts.camIds.ultra,tele:parts.camIds.tele,extra1:parts.camIds.macro,extra2:parts.camIds.depth},
+    storage:[{id:parts.storage,additionalCost:0}],other:[]
+   }
+  });
+ });
+ data.phoneBrands.push(phoneBrand);
+ save();render();
+ alert('Created 3 component brands, 3 test phones, and complete component sets including all 8 camera types. You can edit or delete them like normal brands and phones.');
+}
+function componentHome(){const root=$('#view');root.innerHTML=`<div class="subhead"><div><h3>Component manufacturers</h3><div class="muted small">Create suppliers, then define the components each one produces.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="createTestSet">＋ Create 3 test brands & phones</button><button class="btn primary" id="addBrand">＋ New brand</button></div></div>${data.componentBrands.length?`<div class="grid">${data.componentBrands.map(b=>`<div class="tile"><button type="button" class="tile-open" data-open="${b.id}" style="all:unset;display:flex;flex-direction:column;gap:9px;cursor:pointer;flex:1"><div class="tile-icon">◈</div><strong>${esc(b.name)}</strong><span class="muted small">${esc(b.description||'Component manufacturer')}</span><div class="tile-foot"><span>${b.components.length} component${b.components.length===1?'':'s'}</span><span>Open →</span></div></button><button class="btn danger" data-delete-brand="${b.id}">Delete brand</button></div>`).join('')}</div>`:`<div class="empty"><div class="big">◈</div><strong>No component brands yet</strong><div class="small">Create a component brand such as a screen, chip, or camera supplier.</div></div>`}`;
+$('#addBrand').onclick=()=>brandForm('components');$('#createTestSet').onclick=createTestSet;root.querySelectorAll('[data-open]').forEach(x=>x.onclick=()=>{selectedBrand=x.dataset.open;render()});root.querySelectorAll('[data-delete-brand]').forEach(x=>x.onclick=()=>{const b=data.componentBrands.find(v=>v.id===x.dataset.deleteBrand);if(b&&confirm(`Delete component brand "${b.name}" and all its components from your component library?`)){data.componentBrands=data.componentBrands.filter(v=>v.id!==b.id);save();render()}})}
+
+function openModal(title, body, onSave){
+ const layer=document.createElement('div');
+ layer.id='editorModal';
+ layer.style.cssText='position:fixed;inset:0;background:#050911cc;z-index:20;display:grid;place-items:center;padding:16px';
+ layer.innerHTML=`<section style="width:min(520px,100%);max-height:90vh;overflow:auto;background:#151c28;border:1px solid #405066;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0009"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h3 style="margin:0">${esc(title)}</h3><button type="button" class="btn" id="modalClose">✕</button></div><form id="editorForm">${body}<div class="actions"><button type="button" class="btn ghost" id="modalCancel">Cancel</button><button class="btn primary" type="submit">Save</button></div></form></section>`;
+ document.body.appendChild(layer);
+ const close=()=>layer.remove();
+ layer.querySelector('#modalClose').onclick=close;layer.querySelector('#modalCancel').onclick=close;
+ layer.addEventListener('click',e=>{if(e.target===layer)close()});
+ const form=layer.querySelector('#editorForm');
+ const commit=()=>{
+   try{
+     const values={};
+     form.querySelectorAll('input,select,textarea').forEach(el=>{if(el.name && (el.type!=='checkbox' || el.checked))values[el.name]=el.value});
+     const fd={get:key=>values[key]??'',getAll:key=>Array.from(form.querySelectorAll(`[name="${key}"]`)).filter(el=>el.checked||el.tagName==='SELECT'||el.type==='hidden').map(el=>el.value)};
+     if(onSave(fd)!==false)close();
+   }catch(err){
+     console.error('Phone Foundry save failed:',err);
+     alert('Could not save this entry. Please try again. If it continues, check that this page is allowed to save browser data.');
+   }
+ };
+ form.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();commit()});
+ layer.querySelector('button[type="submit"]').addEventListener('click',e=>{e.preventDefault();commit()});
+ const first=layer.querySelector('input,select');if(first)first.focus();
+}
+function fieldHtml(label,name,value='',placeholder='',type='text',options=[]){
+ if(type==='select'){
+   return `<div class="field"><label>${esc(label)}</label><select name="${esc(name)}">${options.map(opt=>`<option value="${esc(opt)}" ${value===opt?'selected':''}>${esc(opt)}</option>`).join('')}</select></div>`;
+ }
+ return `<div class="field"><label>${esc(label)}</label><input name="${esc(name)}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}" ${type==='number'?'min="0" step="any"':''}></div>`;
+}
+function brandForm(kind){
+ const isP=kind==='phones',isA=kind==='apps';
+ openModal(isP?'Create phone brand':isA?'Create app brand':'Create component brand',
+ `<div class="form-grid">${fieldHtml('Brand name','name','','e.g. Nova Mobile')}<div class="field"><label>Description (optional)</label><input name="description" placeholder="A short brand description"></div></div>`,
+ fd=>{const name=(fd.get('name')||'').trim();if(!name){alert('Please enter a brand name.');return false}
+ const b={id:id(),name,description:(fd.get('description')||'').trim(),phones:[],components:[],apps:[]};
+ (isP?data.phoneBrands:isA?data.appBrands:data.componentBrands).push(b);save();render();});
+}
+function current(){return (tab==='phones'?data.phoneBrands:tab==='components'?data.componentBrands:data.appBrands).find(b=>b.id===selectedBrand)}
+
+function phoneBrandView(){
+ const b=current();if(!b){selectedBrand=null;return render()}
+ const root=$('#view');
+ root.innerHTML=`<div class="detail-head"><button class="btn back" id="back">←</button><div><h3>${esc(b.name)}</h3><p>Phone brand · ${esc(b.description||'Create and manage phone models')}</p></div></div>
+ <div class="subhead"><div><h3>Phone models</h3><div class="muted small">Configure components and pricing for each model.</div></div><button class="btn primary" id="addPhone">＋ Create phone</button></div>
+ ${b.phones.length?`<div class="item-list">${b.phones.map(p=>`<div class="item"><div class="item-main"><strong>${esc(p.name)}</strong><span>Base price: $${Number(p.price||0).toFixed(2)} · Total with selected storage: $${phoneTotal(p).toFixed(2)}</span><div class="stats">${phoneSummary(p)}</div></div><div class="item-actions"><button class="btn" data-edit="${p.id}">Edit</button><button class="btn danger" data-delete="${p.id}">Delete</button></div></div>`).join('')}</div>`:`<div class="empty"><div class="big">▯</div><strong>No phones in this brand</strong><div class="small">Create a phone and select the components you have made.</div></div>`}`;
+ $('#back').onclick=()=>{selectedBrand=null;render()};
+ $('#addPhone').onclick=()=>phoneForm(b);
+ root.querySelectorAll('[data-edit]').forEach(x=>x.onclick=()=>phoneForm(b,x.dataset.edit));
+ root.querySelectorAll('[data-delete]').forEach(x=>x.onclick=()=>{if(confirm('Delete this phone model?')){b.phones=b.phones.filter(p=>p.id!==x.dataset.delete);save();render()}});
+}
+function phoneTotal(p){const storage=Array.isArray(p.components?.storage)?p.components.storage:[];const extra=storage.reduce((sum,s)=>sum+Number(s.additionalCost||0),0);return Number(p.price||0)+extra}
+function phoneSummary(p){
+ const c=p.components||{},parts=[];
+ if(c.display)parts.push('Display selected');if(c.processor)parts.push('Processor selected');
+ const cams=Object.values(c.cameras||{}).filter(Boolean).length;if(cams)parts.push(`${cams} camera sensor${cams===1?'':'s'}`);
+ if(c.battery)parts.push('Battery');if(c.ram)parts.push('RAM');
+ if((c.storage||[]).length)parts.push(`${c.storage.length} storage option${c.storage.length===1?'':'s'}`);
+ if((c.other||[]).length)parts.push(`${c.other.length} other component${c.other.length===1?'':'s'}`);
+ return parts.map(x=>`<span class="stat">${esc(x)}</span>`).join('');
+}
+function allComponents(type){return data.componentBrands.flatMap(brand=>(brand.components||[]).filter(c=>c.type===type).map(c=>({...c,brandName:brand.name})))}
+function componentOption(c){return `<option value="${esc(c.id)}">${esc(c.name)} — ${esc(c.brandName)}</option>`}
+function selectField(label,name,items,selected='',required=false){
+ return `<div class="field"><label>${esc(label)}${required?' *':''}</label><select name="${esc(name)}"><option value="">— Select component —</option>${items.map(c=>`<option value="${esc(c.id)}" ${selected===c.id?'selected':''}>${esc(c.name)} · ${esc(c.brandName)}</option>`).join('')}</select></div>`;
+}
+function cameraSelect(label,name,items,selected=''){
+ return selectField(label,name,items,selected,false);
+}
+
+function phoneForm(b,pid){
+ const p=pid?b.phones.find(x=>x.id===pid):null,old=p?.components||{};
+ const cameraKeys=[['main','Rear camera — Main',['Rear (Main)'],true],['front','Front camera',['Front'],true],['ultra','Rear camera — Ultra-wide',['Rear (Ultra-wide)'],false],['tele','Rear camera — Telephoto',['Rear (Telephoto)','Rear (Periscope Telephoto)'],false],['extra1','Additional sensor 1',['Rear (Macro)','Rear (Depth)','Rear (Monochrome)'],false],['extra2','Additional sensor 2',['Rear (Macro)','Rear (Depth)','Rear (Monochrome)'],false]];
+ const cameraStats=old.cameras||{};
+ const getComponent=(cid)=>data.componentBrands.flatMap(br=>br.components.map(c=>({...c,brandName:br.name,brandId:br.id}))).find(c=>c.id===cid);
+ const selectedButton=(label,name,cid,placeholder='Choose component')=>{
+   const c=getComponent(cid);
+   return `<div class="pick-field"><label>${esc(label)}</label><input type="hidden" name="${esc(name)}" value="${esc(cid||'')}"><button type="button" class="component-pick-btn" data-pick="${esc(name)}"><span class="pick-copy"><strong>${esc(c?.name||placeholder)}</strong><small>${esc(c?`${c.brandName} · ${c.type}`:'Tap to browse component brands')}</small></span><span class="pick-arrow">Choose ›</span></button></div>`;
+ };
+ const body=`<div class="form-grid">
+ ${fieldHtml('Phone name','name',p?.name||'','e.g. Nova X1')}
+ ${fieldHtml('Base price (USD)','price',p?.price??'','e.g. 100','number')}
+ ${fieldHtml('Standby battery consumption per simulated minute (mAh)','standbyBatteryConsumptionPerMinute',p?.standbyBatteryConsumptionPerMinute??'0','e.g. 0.2','number')}
+ ${fieldHtml('Active battery consumption per simulated minute (mAh)','activeBatteryConsumptionPerMinute',p?.activeBatteryConsumptionPerMinute??'1','e.g. 2','number')}
+ <div class="field full"><p class="muted small">Phone-level baseline drain: standby applies while idle; active applies while in use. App consumption is separate.</p></div>
+ <div class="field full"><label>Description (optional)</label><input name="description" value="${esc(p?.description||'')}" placeholder="Describe this phone model"></div>
+ </div>
+ <div class="panel" style="margin-top:16px"><h4>Required core components</h4><div class="pick-grid">
+ ${selectedButton('Display','display',old.display)}
+ ${selectedButton('Processor','processor',old.processor)}
+ ${selectedButton('Main battery','battery',old.battery)}
+ ${selectedButton('Alternative battery 1','batteryAlt1',(old.batteryAlternatives||[])[0])}
+ ${selectedButton('Alternative battery 2','batteryAlt2',(old.batteryAlternatives||[])[1])}
+ ${selectedButton('RAM','ram',old.ram)}
+ </div></div>
+ <div class="panel"><h4>Camera system · up to 6 sensors</h4><div class="pick-grid">
+ ${cameraKeys.map(([key,label])=>selectedButton(label,'camera_'+key,cameraStats[key])).join('')}
+ </div><p class="muted small">Main and front cameras are required. Ultra-wide and telephoto are optional. Add up to two extra sensors (macro, depth or monochrome).</p></div>
+ <div class="panel"><div class="subhead" style="margin:0 0 12px"><div><h4 style="margin:0">Storage capacity options</h4><div class="muted small">Each option is a selectable configuration with its own additional cost.</div></div><button type="button" class="btn" id="addStorageOption">＋ Add option</button></div><div id="storageRows"></div></div>
+ <div class="panel"><div class="subhead" style="margin:0 0 12px"><div><h4 style="margin:0">Other components</h4><div class="muted small">No limit — add any number from your component brands.</div></div><button type="button" class="btn" id="addOtherComponent">＋ Add component</button></div><div id="otherSelected" class="pick-grid"></div></div>
+ <div class="panel"><div class="subhead" style="margin:0 0 12px"><div><h4 style="margin:0">Built-in apps</h4><div class="muted small">Apps selected here come pre-installed with this phone in Play Mode.</div></div><button type="button" class="btn" id="addBuiltInApp">A＋ Add app</button></div><div id="builtInAppRows" class="item-list"></div></div>
+ <div class="panel"><h4>Price summary</h4><div id="priceSummary" class="muted small">Base price + selected storage option cost = total phone price.</div></div>`;
+ openModal(p?'Edit phone model':'Create phone model',body,fd=>{
+   const name=(fd.get('name')||'').trim();if(!name){alert('Please enter a phone name.');return false}
+   const price=Number(fd.get('price')||0);if(!Number.isFinite(price)||price<0){alert('Enter a valid non-negative phone price.');return false}
+   const standbyDrain=(fd.get('standbyBatteryConsumptionPerMinute')||'0').trim();
+   const activeDrain=(fd.get('activeBatteryConsumptionPerMinute')||'0').trim();
+   if(!Number.isFinite(Number(standbyDrain))||Number(standbyDrain)<0||!Number.isFinite(Number(activeDrain))||Number(activeDrain)<0){alert('Phone battery consumption values must be non-negative numbers.');return false}
+   const components={display:fd.get('display'),processor:fd.get('processor'),battery:fd.get('battery'),batteryAlternatives:[fd.get('batteryAlt1'),fd.get('batteryAlt2')].filter(Boolean),ram:fd.get('ram'),cameras:{},storage:[],other:[]};
+   for(const [key] of cameraKeys)components.cameras[key]=fd.get('camera_'+key)||'';
+   const requiredSelections=[['Display',components.display],['Processor',components.processor],['Battery',components.battery],['RAM',components.ram],['Rear main camera',components.cameras.main],['Front camera',components.cameras.front]];
+   const missing=requiredSelections.filter(([,value])=>!value).map(([label])=>label);
+   if(missing.length){alert('Please select the required components: '+missing.join(', ')+'.');return false;}
+   const builtInApps=fd.getAll('builtInApps').filter(Boolean);
+   components.storage=fd.getAll('storageOption').filter(Boolean).map(cid=>{const c=getComponent(cid);return c?{id:cid,additionalCost:Number(c.stats.additionalCost||0)}:null}).filter(Boolean);
+   components.other=fd.getAll('otherSelected').filter(Boolean);
+   if(p){p.name=name;p.description=(fd.get('description')||'').trim();p.price=price;p.components=components;p.builtInApps=builtInApps;p.standbyBatteryConsumptionPerMinute=standbyDrain;p.activeBatteryConsumptionPerMinute=activeDrain}
+   else b.phones.push({id:id(),name,description:(fd.get('description')||'').trim(),price,components,builtInApps,standbyBatteryConsumptionPerMinute:standbyDrain,activeBatteryConsumptionPerMinute:activeDrain});
+   save();render();
+ });
+ const modal=$('#editorModal'),storageWrap=modal.querySelector('#storageRows'),otherWrap=modal.querySelector('#otherSelected');
+ function showPicker({title,typesAllowed,filter,callback}){
+   const layer=document.createElement('div');layer.className='component-picker-layer';
+   layer.innerHTML=`<section class="component-picker"><div class="picker-head"><div><div class="eyebrow">COMPONENT LIBRARY</div><h3>${esc(title)}</h3></div><button type="button" class="btn" data-picker-close>✕</button></div><div class="picker-content" id="pickerContent"></div></section>`;
+   modal.appendChild(layer);
+   const content=layer.querySelector('#pickerContent');
+   const close=()=>layer.remove();
+   layer.querySelector('[data-picker-close]').onclick=close;
+   layer.addEventListener('click',e=>{if(e.target===layer)close()});
+   const brands=data.componentBrands.map(br=>({...br,components:(br.components||[]).filter(c=>(!typesAllowed||typesAllowed.includes(c.type))&&(!filter||filter(c)))})).filter(br=>br.components.length);
+   if(!brands.length){content.innerHTML='<div class="empty"><div class="big">◈</div><strong>No matching components found</strong><div class="small">Create the required component in Component Brands first.</div></div>';return}
+   content.innerHTML=`<p class="muted small">Choose a component brand.</p><div class="picker-brand-list">${brands.map(br=>`<button type="button" class="picker-brand" data-brand="${esc(br.id)}"><span class="tile-icon">◈</span><span><strong>${esc(br.name)}</strong><small>${br.components.length} matching component${br.components.length===1?'':'s'}</small></span><b>›</b></button>`).join('')}</div>`;
+   content.querySelectorAll('[data-brand]').forEach(btn=>btn.onclick=()=>{
+     const br=brands.find(x=>x.id===btn.dataset.brand);
+     content.innerHTML=`<button type="button" class="btn ghost" id="pickerBack">← All brands</button><h4 class="picker-brand-title">${esc(br.name)}</h4><div class="picker-component-list">${br.components.map(c=>`<button type="button" class="picker-component" data-component="${esc(c.id)}"><span><strong>${esc(c.name)}</strong><small>${esc(c.type)} · ${Object.entries(c.stats||{}).filter(([k,v])=>v!=='').map(([k,v])=>`${esc(labelFor(c.type,k))}: ${esc(v)}`).join(' · ')}</small></span><b>Select ›</b></button>`).join('')}</div>`;
+     content.querySelector('#pickerBack').onclick=()=>showPicker({title,typesAllowed,filter,callback});
+     content.querySelectorAll('[data-component]').forEach(cbtn=>cbtn.onclick=()=>{callback(cbtn.dataset.component);close()});
+   });
+ }
+ function bindPickButton(button){
+   button.onclick=()=>{
+     const name=button.dataset.pick;
+     let typesAllowed=null,filter=null,title=button.closest('.pick-field')?.querySelector('label')?.textContent||'Choose component';
+     if(name==='display')typesAllowed=['Display'];
+     else if(name==='processor')typesAllowed=['Processor'];
+     else if(name==='battery'||name.startsWith('batteryAlt'))typesAllowed=['Battery'];
+     else if(name==='ram')typesAllowed=['RAM'];
+     else if(name.startsWith('camera_')){
+       typesAllowed=['Camera Sensor'];const key=name.slice(7);
+       const rule=cameraKeys.find(x=>x[0]===key);filter=c=>rule?.[2].includes(c.stats?.cameraType||'');
+     }else if(name==='storageOption')typesAllowed=['Storage'];
+     else if(name==='otherSelected')typesAllowed=['Other'];
+     showPicker({title,typesAllowed,filter,callback:cid=>{
+       const input=button.parentElement.querySelector(`input[name="${name}"]`);input.value=cid;
+       const c=getComponent(cid);button.querySelector('.pick-copy').innerHTML=`<strong>${esc(c?.name||'Selected')}</strong><small>${esc(c?`${c.brandName} · ${c.type}`:'')}</small>`;
+       if(name==='storageOption')updatePrice();
+     }});
+   };
+ }
+ modal.querySelectorAll('[data-pick]').forEach(bindPickButton);
+ function addStorageRow(selected=''){
+   const row=document.createElement('div');row.className='storage-choice';
+   row.innerHTML=`${selectedButton('Storage option','storageOption',selected,'Choose storage component')}<button type="button" class="btn danger remove-storage">Remove</button>`;
+   storageWrap.appendChild(row);bindPickButton(row.querySelector('[data-pick]'));
+   row.querySelector('.remove-storage').onclick=()=>{row.remove();updatePrice()};
+ }
+ modal.querySelector('#addStorageOption').onclick=()=>addStorageRow();
+ (old.storage||[]).forEach(s=>addStorageRow(s.id));
+ function addOther(cid){
+   if(Array.from(otherWrap.querySelectorAll('input[name="otherSelected"]')).some(x=>x.value===cid))return;
+   const c=getComponent(cid);if(!c)return;
+   const tag=document.createElement('div');tag.className='selected-other';
+   tag.innerHTML=`<span><strong>${esc(c.name)}</strong><small>${esc(c.brandName)} · ${esc(c.type)}</small></span><input type="hidden" name="otherSelected" value="${esc(cid)}"><button type="button" class="btn danger">Remove</button>`;
+   tag.querySelector('button').onclick=()=>tag.remove();otherWrap.appendChild(tag);
+ }
+ modal.querySelector('#addOtherComponent').onclick=()=>showPicker({title:'Add an other component',typesAllowed:['Other'],callback:addOther});
+ (old.other||[]).forEach(addOther);
+ const builtInWrap=modal.querySelector('#builtInAppRows');
+ function appById(appId){for(const brand of data.appBrands)for(const app of brand.apps||[])if(app.id===appId)return {app,brand};return null}
+ const selectedBuiltInIds=new Set((p?.builtInApps||[]).filter(appId=>appById(appId)));
+ function drawBuiltIns(){
+  const ids=Array.from(selectedBuiltInIds);
+  builtInWrap.innerHTML=ids.length?ids.map(appId=>{const found=appById(appId);return found?`<div class="item"><div class="item-main"><strong>${esc(found.app.name)}</strong><span>${esc(found.brand.name)} · ${esc(found.app.storageCost||'0')} GB</span></div><div class="item-actions"><button type="button" class="btn danger" data-remove-built="${esc(appId)}">Remove</button></div></div>`:''}).join(''):'<p class="muted small">No built-in apps selected.</p>';
+  // Checked inputs are collected by the existing modal form handler.
+  builtInWrap.querySelectorAll('input[name="builtInApps"]').forEach(x=>x.remove());
+  ids.forEach(appId=>{const input=document.createElement('input');input.type='checkbox';input.name='builtInApps';input.value=appId;input.checked=true;input.style.display='none';builtInWrap.appendChild(input)});
+  builtInWrap.querySelectorAll('[data-remove-built]').forEach(btn=>btn.onclick=()=>{selectedBuiltInIds.delete(btn.dataset.removeBuilt);drawBuiltIns()});
+ }
+ function addBuiltIn(appId){if(!appById(appId))return;selectedBuiltInIds.add(appId);drawBuiltIns()}
+ drawBuiltIns();
+ modal.querySelector('#addBuiltInApp').onclick=()=>{
+  const layer=document.createElement('div');layer.className='component-picker-layer';
+  layer.innerHTML=`<section class="component-picker"><div class="picker-head"><div><div class="eyebrow">APP LIBRARY</div><h3>Add built-in app</h3></div><button type="button" class="btn" data-close>✕</button></div><div class="picker-content" id="appPickerContent"></div></section>`;
+  modal.appendChild(layer);const content=layer.querySelector('#appPickerContent');const close=()=>layer.remove();layer.querySelector('[data-close]').onclick=close;layer.addEventListener('click',e=>{if(e.target===layer)close()});
+  const brands=data.appBrands.filter(br=>(br.apps||[]).length);
+  content.innerHTML=brands.length?brands.map(br=>`<div class="panel"><h4>${esc(br.name)}</h4><div class="picker-component-list">${br.apps.map(app=>`<button type="button" class="picker-component" data-app="${esc(app.id)}"><span><strong>${esc(app.name)}</strong><small>${esc(app.storageCost||'0')} GB storage · ${esc(app.description||'')}</small></span><b>Add ＋</b></button>`).join('')}</div></div>`).join(''):'<div class="empty">No apps have been created yet.</div>';
+  content.querySelectorAll('[data-app]').forEach(btn=>btn.onclick=()=>{addBuiltIn(btn.dataset.app);btn.querySelector('b').textContent='Added ✓';btn.disabled=true});
+ };
+ function updatePrice(){
+   const base=Number(modal.querySelector('[name="price"]').value||0);
+   const extra=Array.from(modal.querySelectorAll('[name="storageOption"]')).reduce((sum,s)=>{const c=getComponent(s.value);return sum+Number(c?.stats?.additionalCost||0)},0);
+   modal.querySelector('#priceSummary').textContent=`Base price: $${base.toFixed(2)} + storage add-ons: $${extra.toFixed(2)} = Total: $${(base+extra).toFixed(2)}`;
+ }
+ modal.querySelector('[name="price"]').addEventListener('input',updatePrice);
+ updatePrice();
+}
+
+const types={
+ 'Display':[{k:'size',l:'Screen size',u:'inches',t:'number'},{k:'resolution',l:'Resolution',u:'e.g. 2400 × 1080',t:'text'},{k:'refresh',l:'Refresh rate',u:'Hz',t:'number'},{k:'panel',l:'Panel technology',u:'e.g. AMOLED',t:'text'},{k:'brightness',l:'Peak brightness',u:'nits',t:'number'}],
+ 'Processor':[{k:'processing',l:'Processing Power',u:'points',t:'number'},{k:'rendering',l:'Rendering Power',u:'points',t:'number'},{k:'cameraOpt',l:'Camera Optimization',u:'points',t:'number'},{k:'ai',l:'AI Processing',u:'points',t:'number'},{k:'efficiency',l:'Power Efficiency',u:'points',t:'number'}],
+ 'Camera Sensor':[{k:'cameraType',l:'Camera position / type',u:'',t:'select',options:['Rear (Main)','Rear (Ultra-wide)','Rear (Telephoto)','Rear (Periscope Telephoto)','Rear (Macro)','Rear (Depth)','Rear (Monochrome)','Front']},{k:'mp',l:'Resolution',u:'megapixels (MP)',t:'number'},{k:'sensorSize',l:'Sensor size',u:'e.g. 1/1.3"',t:'text'}],
+ 'Battery':[{k:'capacity',l:'Capacity',u:'mAh',t:'number'},{k:'wired',l:'Wired charging',u:'watts (W)',t:'number'},{k:'wireless',l:'Wireless charging',u:'watts (W)',t:'number'},{k:'cycleLossMah',l:'Capacity loss per full charge cycle',u:'mAh',t:'number'}],
+ 'RAM':[{k:'capacity',l:'Capacity',u:'GB',t:'number'}],
+ 'Storage':[{k:'capacity',l:'Capacity',u:'GB',t:'number'}],
+ 
+ 'Other':[{k:'value',l:'Specification',u:'Value',t:'text'}]
+};
+function componentBrandView(){const b=current();if(!b){selectedBrand=null;return render()}const root=$('#view');root.innerHTML=`<div class="detail-head"><button class="btn back" id="back">←</button><div><h3>${esc(b.name)}</h3><p>Component brand · ${esc(b.description||'Create and manage hardware components')}</p></div></div><div class="subhead"><div><h3>Components</h3><div class="muted small">Choose a component type and define its specifications.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="addComp">＋ Create component</button></div></div>${b.components.length?`<div class="item-list">${b.components.map(c=>`<div class="item"><div class="item-main"><strong>${esc(c.name)}</strong><span>${esc(c.type)}</span><div class="stats">${Object.entries(c.stats).filter(([k,v])=>v!=='').map(([k,v])=>`<span class="stat">${esc(labelFor(c.type,k))}: ${esc(v)}</span>`).join('')}</div></div><div class="item-actions"><button class="btn" data-edit="${c.id}">Edit</button><button class="btn danger" data-delete="${c.id}">Delete</button></div></div>`).join('')}</div>`:`<div class="empty"><div class="big">◈</div><strong>No components yet</strong><div class="small">Add screens, processors, camera sensors, batteries, memory, and more.</div></div>`}`;
+$('#back').onclick=()=>{selectedBrand=null;render()};$('#addComp').onclick=()=>componentForm(b);root.querySelectorAll('[data-edit]').forEach(x=>x.onclick=()=>componentForm(b,x.dataset.edit));root.querySelectorAll('[data-delete]').forEach(x=>x.onclick=()=>{if(confirm('Delete this component?')){b.components=b.components.filter(c=>c.id!==x.dataset.delete);save();render()}})}
+
+function appHome(){
+ const root=$('#view');
+ root.innerHTML=`<div class="subhead"><div><h3>App brands</h3><div class="muted small">Create app publishers, then define the apps and phone specifications they require.</div></div><button class="btn primary" id="addBrand">＋ New app brand</button></div>${data.appBrands.length?`<div class="grid">${data.appBrands.map(b=>`<div class="tile"><button type="button" class="tile-open" data-open="${b.id}" style="all:unset;display:flex;flex-direction:column;gap:9px;cursor:pointer;flex:1"><div class="tile-icon">▧</div><strong>${esc(b.name)}</strong><span class="muted small">${esc(b.description||'Application publisher')}</span><div class="tile-foot"><span>${(b.apps||[]).length} app${(b.apps||[]).length===1?'':'s'}</span><span>Open →</span></div></button><button class="btn danger" data-delete-brand="${b.id}">Delete brand</button></div>`).join('')}</div>`:`<div class="empty"><div class="big">▧</div><strong>No app brands yet</strong></div>`}`;
+ $('#addBrand').onclick=()=>brandForm('apps');
+ root.querySelectorAll('[data-open]').forEach(x=>x.onclick=()=>{selectedBrand=x.dataset.open;render()});
+ root.querySelectorAll('[data-delete-brand]').forEach(x=>x.onclick=()=>{const b=data.appBrands.find(v=>v.id===x.dataset.deleteBrand);if(b&&confirm(`Delete app brand "${b.name}" and all its apps?`)){data.appBrands=data.appBrands.filter(v=>v.id!==b.id);if(b.preset==='basic-apps')data.basicAppsPresetDeleted=true;save();render()}});
+}
+function appBrandView(){
+ const b=current();if(!b){selectedBrand=null;return render()}
+ const root=$('#view');
+ root.innerHTML=`<div class="detail-head"><button class="btn back" id="back">←</button><div><h3>${esc(b.name)}</h3><p>App brand · ${esc(b.description||'Create and manage applications')}</p></div></div><div class="subhead"><div><h3>Applications</h3><div class="muted small">Each app has an install size and device compatibility requirements.</div></div><button class="btn primary" id="addApp">＋ Create app</button></div>${(b.apps||[]).length?`<div class="item-list">${b.apps.map(a=>`<div class="item"><div class="item-main"><strong>${esc(a.name)}</strong><span>Storage: ${esc(a.storageCost||'0')} GB · ${a.requirements.length} requirements</span><div class="stats">${a.requirements.slice(0,5).map(r=>`<span class="stat">${esc(r.label)}: ${esc(r.value)} ${esc(r.unit||'')}' or higher'</span>`).join('')}${a.requirements.length>5?`<span class="stat">+${a.requirements.length-5} more</span>`:''}</div></div><div class="item-actions"><button class="btn" data-edit="${a.id}">Edit</button><button class="btn danger" data-delete="${a.id}">Delete</button></div></div>`).join('')}</div>`:`<div class="empty"><div class="big">▧</div><strong>No apps in this brand</strong><div class="small">Create your first application.</div></div>`}`;
+ $('#back').onclick=()=>{selectedBrand=null;render()};
+ $('#addApp').onclick=()=>appForm(b);
+ root.querySelectorAll('[data-edit]').forEach(x=>x.onclick=()=>appForm(b,x.dataset.edit));
+ root.querySelectorAll('[data-delete]').forEach(x=>x.onclick=()=>{if(confirm('Delete this app?')){b.apps=b.apps.filter(a=>a.id!==x.dataset.delete);save();render()}});
+}
+function allApps(){
+ return data.appBrands.flatMap(brand=>(brand.apps||[]).map(app=>({app,brand})));
+}
+function getPhone(brandId,phoneId){
+ const brand=data.phoneBrands.find(b=>b.id===brandId);
+ const phone=brand?.phones.find(p=>p.id===phoneId);
+ return brand&&phone?{brand,phone}:null;
+}
+function phoneStorageOptions(phone){
+ const ids=phone?.components?.storage||[];
+ return ids.map(x=>typeof x==='string'?x:x.id).map(cid=>{
+  const comp=data.componentBrands.flatMap(b=>b.components||[]).find(c=>c.id===cid);
+  return comp?{id:cid,name:comp.name,capacity:Number(comp.stats?.capacity||0),additionalCost:Number(comp.stats?.additionalCost||0)}:null;
+ }).filter(Boolean);
+}
+function playHome(){
+ const root=$('#view');
+ const sessions=data.playSessions||[];
+ root.innerHTML=`<div class="subhead"><div><h3>Play Mode</h3><div class="muted small">Create a session using one of your designed phone models. Each session keeps its own installed apps and storage.</div></div><button class="btn primary" id="addPlaySession">＋ Add session</button></div>${sessions.length?`<div class="item-list">${sessions.map(session=>{
+  const phone=getPhone(session.phoneBrandId,session.phoneId);
+  const used=(session.installedApps||[]).reduce((sum,a)=>sum+Number(a.storageCost||0),0);
+  const capacity=Number(session.storageCapacity||0);
+  return `<div class="item"><div class="item-main"><strong>${esc(session.sessionName||session.phoneName||phone?.phone.name||'Untitled session')}</strong><span>${esc(session.phoneName||phone?.phone.name||'Unknown phone')} · ${esc(session.brandName||phone?.brand.name||'Unknown brand')} · ${esc(session.storageName||'No storage selected')} · ${capacity} GB</span><div class="stats"><span class="stat">${used.toFixed(2)} / ${capacity} GB used</span><span class="stat">${(session.installedApps||[]).length} installed apps</span></div></div><div class="item-actions"><button class="btn" data-rename-session="${session.id}">Rename</button><button class="btn primary" data-open-session="${session.id}">Open session</button><button class="btn danger" data-delete-session="${session.id}">Delete</button></div></div>`;
+ }).join('')}</div>`:`<div class="empty"><div class="big">▶</div><strong>No play sessions yet</strong><div class="small">Press Add session and choose one of your phone models to get started.</div></div>`}`;
+ root.querySelector('#addPlaySession').onclick=addPlaySession;
+ root.querySelectorAll('[data-open-session]').forEach(btn=>btn.onclick=()=>openPlaySession(btn.dataset.openSession));
+ root.querySelectorAll('[data-rename-session]').forEach(btn=>btn.onclick=()=>{const session=data.playSessions.find(x=>x.id===btn.dataset.renameSession);if(!session)return;const next=prompt('Enter a name for this play session:',session.sessionName||session.phoneName||'');if(next===null)return;const name=next.trim();if(!name){alert('Please enter a session name.');return}session.sessionName=name;save();render()});
+ root.querySelectorAll('[data-delete-session]').forEach(btn=>btn.onclick=()=>{if(confirm('Delete this play session and its installed apps?')){data.playSessions=data.playSessions.filter(x=>x.id!==btn.dataset.deleteSession);save();render()}});
+}
+function addPlaySession(){
+ const layer=document.createElement('div');layer.id='playSessionModal';layer.className='component-picker-layer';
+ layer.innerHTML=`<section class="component-picker"><div class="picker-head"><div><div class="eyebrow">PLAY MODE</div><h3>Add play session</h3></div><button type="button" class="btn" data-close>✕</button></div><div class="picker-content"><div class="form-grid"><div class="field full"><label>Session name</label><input id="sessionName" type="text" maxlength="48" placeholder="e.g. My Gaming Test" required></div><div class="field full"><label>Phone brand</label><select id="sessionBrand"><option value="">Choose a phone brand</option>${data.phoneBrands.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('')}</select></div><div class="field full"><label>Phone model</label><select id="sessionPhone" disabled><option value="">Choose a phone first</option></select></div><div class="field full"><label>Storage configuration</label><select id="sessionStorage" disabled><option value="">Choose a phone first</option></select></div></div><p class="muted small">The selected phone's built-in apps will be installed automatically when the session is created.</p><div class="actions"><button type="button" class="btn primary" id="createSession" disabled>Create session</button></div></div></section>`;
+ document.body.appendChild(layer);const close=()=>layer.remove();layer.querySelector('[data-close]').onclick=close;layer.addEventListener('click',e=>{if(e.target===layer)close()});
+ const nameInput=layer.querySelector('#sessionName'),brandSel=layer.querySelector('#sessionBrand'),phoneSel=layer.querySelector('#sessionPhone'),storageSel=layer.querySelector('#sessionStorage'),create=layer.querySelector('#createSession');
+ const updateCreateState=()=>{const hasPhone=!!phoneSel.value;const hasStorage=!storageSel.disabled?!!storageSel.value:true;create.disabled=!nameInput.value.trim()||!hasPhone||!hasStorage};
+ nameInput.oninput=updateCreateState;
+ let selected=null;
+ brandSel.onchange=()=>{
+  const brand=data.phoneBrands.find(b=>b.id===brandSel.value);phoneSel.innerHTML='<option value="">Choose a phone model</option>'+(brand?brand.phones.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(''):'');phoneSel.disabled=!brand;storageSel.innerHTML='<option value="">Choose a phone first</option>';storageSel.disabled=true;updateCreateState();
+ };
+ storageSel.onchange=updateCreateState;
+ phoneSel.onchange=()=>{
+  selected=getPhone(brandSel.value,phoneSel.value);const opts=selected?phoneStorageOptions(selected.phone):[];
+  storageSel.innerHTML=opts.length?'<option value="">Choose storage capacity</option>'+opts.map(o=>`<option value="${esc(o.id)}">${esc(o.name)} · ${o.capacity} GB</option>`).join(''):'<option value="">No storage option configured (0 GB)</option>';
+  storageSel.disabled=!opts.length;updateCreateState();
+ };
+ create.onclick=()=>{
+  const sessionName=nameInput.value.trim();if(!sessionName){alert('Please enter a session name.');nameInput.focus();return}
+  selected=getPhone(brandSel.value,phoneSel.value);if(!selected)return;
+  const options=phoneStorageOptions(selected.phone);const storage=options.length?options.find(o=>o.id===storageSel.value):{id:'',name:'No storage configured',capacity:0};if(!storage){alert('Please select a storage configuration.');return}
+  const builtIns=(selected.phone.builtInApps||[]).map(appId=>{const found=allApps().find(x=>x.app.id===appId);return found?{appId,brandId:found.brand.id,name:found.app.name,description:found.app.description||'',storageCost:Number(found.app.storageCost||0),batteryConsumptionPerMinute:Number(found.app.batteryConsumptionPerMinute||0),maxBatteryConsumptionPerMinute:Number(found.app.maxBatteryConsumptionPerMinute??found.app.batteryConsumptionPerMinute??0),requirements:(found.app.requirements||[]).map(r=>({...r})),builtIn:true}:null}).filter(Boolean);
+  const bat=data.componentBrands.flatMap(b=>b.components||[]).find(c=>c.id===selected.phone.components?.battery);const cap=Number(bat?.stats?.capacity||4000);data.playSessions.push({id:id(),sessionName,phoneBrandId:selected.brand.id,phoneId:selected.phone.id,brandName:selected.brand.name,phoneName:selected.phone.name,storageId:storage.id,storageName:storage.name,storageCapacity:storage.capacity,installedApps:builtIns,powerOn:true,batteryId:selected.phone.components?.battery||'',batteryDesignCapacity:cap,batteryCapacity:cap,batteryRemaining:cap,batteryLostMah:0,batteryCycleProgress:0,batteryCycleCount:0,temperatureC:30,appHeatElapsedMinutes:0,appHeatTargetReached:false,activeAppId:null,createdAt:Date.now()});
+  save();close();render();
+ };
+}
+function openPlaySession(sessionId){
+ if(window.__phoneFoundrySimTimer)clearInterval(window.__phoneFoundrySimTimer);
+ const s=data.playSessions.find(x=>x.id===sessionId);if(!s)return;
+ const root=$('#view'),pi=getPhone(s.phoneBrandId,s.phoneId),phone=pi?.phone;
+ if(!Array.isArray(s.installedApps))s.installedApps=[];
+ s.installedApps.forEach(saved=>{if(!Array.isArray(saved.requirements)){const found=allApps().find(x=>x.app.id===saved.appId);saved.requirements=(found?.app.requirements||[]).map(r=>({...r}))}});
+ if(s.powerOn===undefined)s.powerOn=true;
+ const comp=id=>data.componentBrands.flatMap(b=>b.components||[]).find(c=>c.id===id);
+ const pc=phone?.components||{};
+ if(!s.batteryId)s.batteryId=pc.battery||'';
+ let activeBatteryComponent=comp(s.batteryId)||comp(pc.battery);
+ const battery=activeBatteryComponent?.stats||{},display=comp(pc.display)?.stats||{},processor=comp(pc.processor)?.stats||{},ram=comp(pc.ram)?.stats||{};
+ if(!Number(s.batteryDesignCapacity))s.batteryDesignCapacity=Number(battery.capacity||4000);
+ if(!Number(s.batteryCapacity))s.batteryCapacity=Number(battery.capacity||4000);
+ if(!Number.isFinite(Number(s.batteryLostMah)))s.batteryLostMah=0;
+ if(!Number.isFinite(Number(s.batteryCycleProgress)))s.batteryCycleProgress=0;
+ if(!Number.isFinite(Number(s.batteryCycleCount)))s.batteryCycleCount=0;
+ if(s.batteryRemaining===undefined)s.batteryRemaining=s.batteryCapacity;
+ if(s.temperatureC===undefined)s.temperatureC=30;
+ if(!Number.isFinite(Number(s.appHeatElapsedMinutes)))s.appHeatElapsedMinutes=0;
+ if(s.appHeatTargetReached===undefined)s.appHeatTargetReached=false;
+ if(!Number.isFinite(Number(s.activeUseMinutes)))s.activeUseMinutes=0;if(!Number.isFinite(Number(s.chargingMinutes)))s.chargingMinutes=0;if(s.chargingMode===undefined)s.chargingMode=null;if(s.chargeCompleted===undefined)s.chargeCompleted=false;
+ const stats={storage:s.storageCapacity,processing:processor.processing,rendering:processor.rendering,cameraOpt:processor.cameraOpt,ai:processor.ai,efficiency:processor.efficiency,ram:ram.capacity,refresh:display.refresh,display_size:display.size,display_resolution:display.resolution,display_panel:display.panel,brightness:display.brightness,battery_capacity:battery.capacity,wired:battery.wired,wireless:battery.wireless};
+ Object.entries(pc.cameras||{}).forEach(([slot,cid])=>{const c=comp(cid)?.stats||{},t=String(c.cameraType||''),k=slot==='main'?'rearMain':slot==='ultra'?'ultrawide':slot==='tele'?(t.includes('Periscope')?'periscope':'telephoto'):slot==='front'?'front':t.includes('Macro')?'macro':t.includes('Depth')?'depth':'monochrome';stats[k+'_mp']=c.mp;stats[k+'_sensorSize']=c.sensorSize});
+ const used=()=>s.installedApps.reduce((n,a)=>n+Number(a.storageCost||0),0),left=()=>Math.max(0,Number(s.storageCapacity||0)-used()),pct=()=>Math.max(0,Math.min(100,100*Number(s.batteryRemaining||0)/Math.max(1,s.batteryCapacity)));
+ const active=()=>s.installedApps.find(a=>a.appId===s.activeAppId)||null;const gameTime=n=>`${Math.floor(Math.max(0,n)/60)}h ${Math.floor(Math.max(0,n)%60)}m`;const saveQuiet=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}};
+ const statScore=(actual,required,mustBeOrHigher=true)=>{
+  if(actual===undefined||actual===null||actual==='')actual=0;
+  const av=Number(actual),rv=Number(required),numeric=String(actual).trim()!==''&&String(required).trim()!==''&&Number.isFinite(av)&&Number.isFinite(rv);
+  if(!numeric)return String(actual).toLowerCase()===String(required).toLowerCase()?100:0;
+  if(!mustBeOrHigher)return av===rv?100:0;
+  if(rv<=0)return av>=rv?100:0;
+  const ratio=Math.max(0,av/rv);
+  return ratio<=.5?0:ratio<1?(ratio-.5)*200:100+(ratio-1)*50;
+ };
+ const isNumericRequirement=r=>!['display_resolution','display_panel'].includes(String(r.key||'').toLowerCase())&&!String(r.key||'').toLowerCase().endsWith('_sensorsize')&&String(r.unit||'').toLowerCase()!=='text';
+ const numericRequirements=a=>(a.requirements||[]).filter(isNumericRequirement);
+ // Numeric hardware requirements are minimum thresholds: exceeding a requirement must never fail it.
+ const requirementScore=r=>{
+  const actual=Number(stats[r.key]),required=Number(r.value);
+  // Checked: strict minimum threshold. Unchecked: allow deficits, but apply the steep deficit curve.
+  if(r.mustBeOrHigher===true && (!Number.isFinite(actual)||!Number.isFinite(required)||actual<required))return 0;
+  return statScore(stats[r.key],r.value,true);
+ };
+ const requirementWeight=r=>{
+  const k=String(r.key||'').toLowerCase();
+  if(k==='processing')return 5;
+  if(k==='rendering')return 4.5;
+  if(k==='cameraopt')return 3.5;
+  if(k==='ai')return 3.5;
+  if(k==='efficiency')return 3;
+  if(k==='ram')return 3;
+  if(k==='refresh'||k==='display_resolution')return 2.5;
+  if(k.endsWith('_mp'))return 2.5;
+  if(k.endsWith('_sensorsize'))return 1.5;
+  if(k==='storage')return 1.5;
+  if(k==='brightness')return .5;
+  if(k==='display_size'||k==='display_panel')return 1;
+  if(k==='battery_capacity'||k==='wired'||k==='wireless')return 1.25;
+  return 1;
+ };
+ const appScore=a=>{const rs=numericRequirements(a);if(!rs.length)return 100;const total=rs.reduce((sum,r)=>sum+requirementWeight(r),0);return rs.reduce((sum,r)=>sum+requirementScore(r)*requirementWeight(r),0)/Math.max(1,total)};
+ const misses=a=>numericRequirements(a).filter(r=>requirementScore(r)<100);
+ const load=a=>Math.max(.4,Math.min(2.5,1.5-appScore(a)/100));
+ const hz=Math.max(1,Number(display.refresh||60));
+ // Efficiency is evaluated relative to the active app's own requirement, not as a raw hardware number.
+ // Apps without an efficiency requirement use a neutral 100% capability baseline.
+ const efficiencyCapability=a=>{const r=numericRequirements(a).find(x=>x.key==='efficiency');return r?requirementScore(r):100};
+ // App thermal behavior is based on the final weighted app-performance score.
+ // The target temperature is lower above 100% and higher below 100%.
+ const targetTemperatureForPerformance=score=>{
+  const p=Math.max(0,Number(score)||0);
+  return p<=100?43-(p*.10):Math.max(20,33-((p-100)*.095));
+ };
+ // Initial gradual heating rate (°C per in-game minute), before time-based slowdown.
+ const initialAppHeatRate=score=>{
+  const p=Math.max(0,Number(score)||0);
+  return p<=100?.5-(p*.0035):Math.max(.05,.15-((Math.min(200,p)-100)*.0005));
+ };
+ const appHeatRate=(score,elapsed)=>{
+  const p=Math.max(0,Number(score)||0),initial=initialAppHeatRate(p),minutes=Math.max(0,Number(elapsed)||0);
+  // At exactly 200%: 0.10°C/min initially, 0.05°C/min after one hour, then zero after two hours.
+  if(p>=200){if(minutes<60)return initial-(.05*minutes/60);if(minutes<120)return .05*(1-(minutes-60)/60);return 0;}
+  // Other performance levels slow down over time but retain a non-zero heating rate.
+  if(minutes<60)return initial-(initial*.30*minutes/60);
+  if(minutes<120)return initial*.70-(initial*.30*(minutes-60)/60);
+  return initial*.40;
+ };
+ const advanceAppTemperature=(app,chargingWatts=0)=>{
+  if(!app){s.appHeatElapsedMinutes=0;s.appHeatTargetReached=false;return false;}
+  const performance=appScore(app),target=targetTemperatureForPerformance(performance);
+  if(!s.appHeatTargetReached){
+   if(s.temperatureC<target){s.temperatureC=Math.min(target,s.temperatureC+1);}
+   else if(s.temperatureC>target){s.temperatureC=Math.max(target,s.temperatureC-.6);}
+   if(Math.abs(s.temperatureC-target)<.0001){s.temperatureC=target;s.appHeatTargetReached=true;s.appHeatElapsedMinutes=0;}
+  }else{
+   const rate=appHeatRate(performance,s.appHeatElapsedMinutes);
+   s.temperatureC+=rate;
+   if(chargingWatts>0)s.temperatureC+=.035*(chargingWatts/45);
+   s.appHeatElapsedMinutes+=1;
+  }
+  return true;
+ };
+ const cameraButtons=a=>{
+  const types=[['rearMain','Rear Main','main'],['ultrawide','Ultra-wide','ultra'],['telephoto','Telephoto','tele'],['periscope','Periscope','tele'],['front','Front','front'],['macro','Macro','extra'],['depth','Depth','extra'],['monochrome','Monochrome','extra']];
+  const installed=Object.entries(pc.cameras||{}).map(([slot,cid])=>({slot,stats:comp(cid)?.stats||{}})).filter(c=>Object.keys(c.stats).length);
+  const available=types.filter(([key,label,slot])=>{
+   const appHasSensor=numericRequirements(a).some(r=>r.key===key+'_mp');
+   if(!appHasSensor)return false;
+   return installed.some(c=>{
+    const t=String(c.stats.cameraType||'').toLowerCase().replace(/[()_-]/g,' ');
+    if(key==='rearMain')return c.slot==='main'||t.includes('rear main');
+    if(key==='ultrawide')return c.slot==='ultra'||t.includes('ultra wide')||t.includes('ultrawide');
+    if(key==='telephoto')return (c.slot==='tele'||t.includes('telephoto'))&&!t.includes('periscope');
+    if(key==='periscope')return t.includes('periscope');
+    if(key==='front')return c.slot==='front'||t==='front';
+    if(key==='macro')return t.includes('macro');
+    if(key==='depth')return t.includes('depth');
+    if(key==='monochrome')return t.includes('monochrome');
+    return false;
+   });
+  });
+  return available.length?`<div class="camera-actions">${available.map(([k,n])=>`<button class="btn" data-camera="${k}">Use ${n}</button>`).join('')}</div><p class="small muted">Choose a camera to test its performance.</p>`:'';
+ };
+ const update=()=>{
+  let a=active(),l=a?load(a):0;
+  const procReq=a?.requirements?.find(r=>r.key==='processing'),renderReq=a?.requirements?.find(r=>r.key==='rendering');
+  const procScore=procReq?requirementScore(procReq):100,renderScore=renderReq?requirementScore(renderReq):100;
+  const fpsCapability=a?Math.max(0,Math.min(procScore,renderScore))/100:0;
+  let jitter=1+Math.sin(Date.now()/1700)*.025+Math.sin(Date.now()/3700)*.015;let fps=a?Math.max(1,Math.min(hz,hz*fpsCapability*jitter-Math.max(0,s.temperatureC-38)*2.2)):0;
+  const overall=a?appScore(a):0;
+  const put=(id,v)=>{let e=root.querySelector('#'+id);if(e)e.textContent=v};
+  put('stSub',`${used().toFixed(2)} GB used · ${left().toFixed(2)} GB left`);put('batMain',pct().toFixed(0)+'%');put('batSub',`${Math.round(s.batteryRemaining)} mAh remaining · ${Math.round(s.batteryCapacity)} mAh max${s.chargingMode||s.chargeCompleted?' · Charging '+gameTime(s.chargingMinutes):' · Used actively '+gameTime(s.activeUseMinutes)}`);put('fpsMain',a?Math.round(fps)+' FPS':'— FPS');put('fpsSub',`Screen limit ${hz} Hz`);put('tempMain',s.temperatureC.toFixed(1)+'°C');put('tempSub',s.temperatureC<35?'Cool':s.temperatureC<42?'Warm':'Hot');put('statusMain',!s.powerOn?'OFF':a?'ON · ACTIVE':'ON · STANDBY');put('statusSub',!s.powerOn?'Tap to turn on':a?'App running · tap to close':'Tap to turn off');put('activeLabel',a?'Running: '+a.name:'No app running');
+  let c=root.querySelector('#activeControls');if(c)c.innerHTML=a?`<div class="active-app-row"><strong>${esc(a.name)}</strong><button class="btn danger" id="closeApp">Close app</button></div><div class="app-performance" id="overallPerformanceCard" role="button" tabindex="0" title="Tap to view performance breakdown"><span class="small muted">Overall app performance · Tap for breakdown</span><strong>${Math.round(overall)}%</strong><div class="performance-track"><span style="width:${Math.min(100,Math.max(0,overall/2))}%"></span></div><small class="muted">${overall<100?'Below app requirements':overall===100?'Meets app requirements':'Hardware exceeds app requirements'} · weighted across all required stats</small></div>${misses(a).length?`<button class="requirement-warning" id="showRequirementDetails">⚠ ${misses(a).length} requirement(s) are below target · View details</button>`:'<p class="small success-text">✓ All requirements met.</p>'}${cameraButtons(a)}`:'<p class="muted small">Open an installed app below to begin using the phone.</p>';
+  let close=root.querySelector('#closeApp');if(close)close.onclick=()=>{s.activeAppId=null;s.appHeatElapsedMinutes=0;s.appHeatTargetReached=false;saveQuiet();renderSession()};
+  const showInfoPopup=(title,body)=>{
+   const layer=document.createElement('div');layer.className='sim-info-overlay';
+   layer.innerHTML=`<section class="sim-info-popup"><div class="sim-info-head"><strong>${esc(title)}</strong><button type="button" class="btn" data-popup-close>✕</button></div><div class="sim-info-body">${body}</div><div class="sim-info-foot"><button type="button" class="btn primary" data-popup-close>Close</button></div></section>`;
+   document.body.appendChild(layer);const close=()=>layer.remove();layer.querySelectorAll('[data-popup-close]').forEach(b=>b.onclick=close);layer.addEventListener('click',e=>{if(e.target===layer)close()});
+  };
+  const overallCard=root.querySelector('#overallPerformanceCard');
+  if(overallCard){
+   const openOverallBreakdown=()=>{
+    const rs=numericRequirements(a),totalWeight=rs.reduce((sum,r)=>sum+requirementWeight(r),0);
+    const rows=rs.map(r=>{const w=requirementWeight(r),score=requirementScore(r),contribution=totalWeight?score*w/totalWeight:0;return `<div class="requirement-detail-row"><div><strong>${esc(r.label||r.key)}</strong><small>Phone: ${esc(String(stats[r.key]??'Not available'))} · Required: ${esc(String(r.value))}${r.unit?' '+esc(r.unit):''} · Weight: ${w}</small></div><strong>${Math.round(score)}%<small style="display:block;font-weight:400">+${contribution.toFixed(1)} pts</small></strong></div>`}).join('');
+    showInfoPopup('Overall app performance breakdown',`<div class="camera-score">${Math.round(overall)}%</div><p class="muted small">Weighted average of all numeric app requirements. Higher weights mean that stat has more influence. Each contribution shows how many percentage points it adds to the overall score.</p><div class="requirement-detail-list">${rows||'<p class="muted small">This app has no numeric requirements.</p>'}</div><div class="requirement-detail-row"><strong>Total requirement weight</strong><strong>${totalWeight.toFixed(1)}</strong></div>`);
+   };
+   overallCard.onclick=openOverallBreakdown;
+   overallCard.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openOverallBreakdown()}};
+  }
+  root.querySelectorAll('[data-camera]').forEach(btn=>btn.onclick=()=>{
+   let pre=btn.dataset.camera,rs=numericRequirements(a).filter(r=>r.key===pre+'_mp'),camera=rs.length?rs.reduce((sum,r)=>sum+requirementScore(r),0)/rs.length:100;
+   let ratio=k=>{let r=a.requirements?.find(x=>x.key===k);return r?requirementScore(r):100};
+   let score=Math.round(Math.min(camera,ratio('processing'),ratio('cameraOpt'),ratio('rendering')));
+   const label=({rearMain:'Rear Main',ultrawide:'Ultra-wide',telephoto:'Telephoto',periscope:'Periscope',front:'Front',macro:'Macro',depth:'Depth',monochrome:'Monochrome'})[pre]||pre;
+   const supporting=['processing','cameraOpt','rendering'].map(k=>a.requirements?.find(r=>r.key===k)).filter(Boolean);
+   showInfoPopup(`${label} camera performance`,`<div class="camera-score">${score}%</div><p class="muted small">Camera sensor and supporting hardware performance, using the same steep-deficit scoring curve.</p><div class="requirement-detail-list">${[...rs,...supporting].map(r=>`<div class="requirement-detail-row"><div><strong>${esc(r.label||r.key)}</strong><small>Phone: ${esc(String(stats[r.key]??'Not available'))} · Required: ${esc(String(r.value))}${r.unit?' '+esc(r.unit):''}</small></div><strong>${Math.round(requirementScore(r))}%</strong></div>`).join('')}</div>`);
+  });
+  const reqBtn=root.querySelector('#showRequirementDetails');if(reqBtn)reqBtn.onclick=()=>{
+   const bad=misses(a);
+   showInfoPopup('Requirements below target',`<p class="muted small">These app requirements are not fully met by this phone.</p><div class="requirement-detail-list">${bad.map(r=>`<div class="requirement-detail-row"><div><strong>${esc(r.label||r.key)}</strong><small>Phone: ${esc(String(stats[r.key]??'Not available'))} · Required: ${esc(String(r.value))}${r.unit?' '+esc(r.unit):''}</small></div><strong>${Math.round(requirementScore(r))}%</strong></div>`).join('')}</div>`);
+  };
+  let card=root.querySelector('#statusCard');if(card)card.classList.toggle('is-off',!s.powerOn);
+ };
+ const renderSession=()=>{
+  root.innerHTML=`<div class="detail-head"><button class="btn back" id="backSessions">← Sessions</button><div><h3>${esc(s.sessionName||s.phoneName)}</h3><p>${esc(s.phoneName)} · ${esc(s.brandName)} · ${esc(s.storageName)}</p></div></div>
+  <div class="sim-grid">
+   <button class="sim-card" id="storageCard"><span class="sim-icon">▤</span><strong>Storage</strong><b>${used().toFixed(2)} GB</b><small id="stSub">${left().toFixed(2)} GB left</small></button>
+   <button class="sim-card" id="batteryCard"><span class="sim-icon">▰</span><strong>Battery</strong><b id="batMain">${pct().toFixed(0)}%</b><small id="batSub">${Math.round(s.batteryRemaining)} mAh · ${s.chargingMode||s.chargeCompleted?`Charging ${gameTime(s.chargingMinutes)}`:`Used actively ${gameTime(s.activeUseMinutes)}`}</small></button>
+   <div class="sim-card"><span class="sim-icon">◉</span><strong>Performance</strong><b id="fpsMain">— FPS</b><small id="fpsSub">Screen limit ${hz} Hz</small></div>
+   <div class="sim-card"><span class="sim-icon">♨</span><strong>Temperature</strong><b id="tempMain">${s.temperatureC.toFixed(1)}°C</b><small id="tempSub">Warmth</small></div>
+   <button class="sim-card" id="settingsCard"><span class="sim-icon">⚙</span><strong>Settings</strong><small>Battery health and replacement</small></button>\n   <button class="sim-card sim-status" id="statusCard"><span class="sim-icon">⏻</span><span><strong>Status</strong><b id="statusMain">ON · STANDBY</b><small id="statusSub">Tap to turn off</small></span></button>
+  </div>
+  <div class="panel sim-app-panel"><h4>Phone activity</h4><div class="muted small" id="activeLabel">No app running</div><div id="activeControls"><p class="muted small">Open an installed app below.</p></div></div>
+  <div class="subhead"><div><h3>Installed apps</h3><div class="muted small">Only one app can be open at a time. Built-in apps cannot be uninstalled.</div></div></div>
+  ${s.installedApps.length?`<div class="item-list">${s.installedApps.map((a,i)=>`<div class="item"><div class="item-main"><strong>${esc(a.name)}</strong><span>${Number(a.storageCost||0).toFixed(2)} GB · ${a.builtIn?'Built-in':'Installed'}</span></div><div class="item-actions"><button class="btn primary" data-open-app="${i}" ${!s.powerOn||pct()<=0?'disabled':''}>Open</button>${a.builtIn?'<span class="stat">Built-in</span>':`<button class="btn danger" data-uninstall="${i}" ${s.activeAppId===a.appId?'disabled':''}>Uninstall</button>`}</div></div>`).join('')}</div>`:'<div class="empty"><strong>No apps installed</strong><div class="small">Tap Storage to browse apps.</div></div>'}`;
+  root.querySelector('#backSessions').onclick=()=>{clearInterval(window.__phoneFoundrySimTimer);window.__phoneFoundrySimTimer=null;render()};
+  root.querySelector('#storageCard').onclick=showInstallPicker;
+  root.querySelector('#batteryCard').onclick=showChargingPicker;
+  root.querySelector('#settingsCard').onclick=showPhoneSettings;
+  function showPhoneSettings(){
+   const health=Math.max(0,Math.min(100,100*s.batteryCapacity/Math.max(1,s.batteryDesignCapacity)));
+   const layer=document.createElement('div');layer.className='sim-info-overlay';
+   layer.innerHTML=`<section class="sim-info-popup"><div class="sim-info-head"><strong>Phone settings</strong><button type="button" class="btn" data-settings-close>✕</button></div><div class="sim-info-body"><div class="panel"><h4>Battery health</h4><div class="camera-score">${health.toFixed(1)}%</div><p class="muted small">Current maximum capacity: ${Math.round(s.batteryCapacity)} mAh of ${Math.round(s.batteryDesignCapacity)} mAh original capacity.</p><p class="muted small">Capacity lost: ${Math.round(s.batteryLostMah)} mAh · Equivalent full cycles: ${(s.batteryCycleCount+s.batteryCycleProgress).toFixed(2)}</p></div><div class="panel"><h4>Current battery</h4><p>${esc(activeBatteryComponent?.name||'Unknown battery')}</p><p class="muted small">${Math.round(Number(battery.capacity||0))} mAh rated · ${Number(battery.cycleLossMah??1.5)} mAh loss per full cycle</p><button type="button" class="btn primary" id="changeBatteryBtn">Change battery</button></div></div><div class="sim-info-foot"><button type="button" class="btn" data-settings-close>Close</button></div></section>`;
+   document.body.appendChild(layer);const close=()=>layer.remove();layer.querySelectorAll('[data-settings-close]').forEach(b=>b.onclick=close);layer.addEventListener('click',e=>{if(e.target===layer)close()});
+   layer.querySelector('#changeBatteryBtn').onclick=()=>{close();showBatteryPicker()};
+  }
+  function showBatteryPicker(){
+   const choices=[pc.battery,...(pc.batteryAlternatives||[])].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).map(cid=>({id:cid,component:comp(cid)})).filter(x=>x.component?.type==='Battery');
+   const layer=document.createElement('div');layer.className='sim-info-overlay';
+   layer.innerHTML=`<section class="sim-info-popup"><div class="sim-info-head"><strong>Choose replacement battery</strong><button type="button" class="btn" data-battery-close>✕</button></div><div class="sim-info-body"><p class="muted small">Replacing the battery restores its health to 100% and uses its own capacity and charging specifications.</p><div class="picker-component-list">${choices.map(x=>`<button class="picker-component" data-use-battery="${esc(x.id)}" ${x.id===s.batteryId?'disabled':''}><span><strong>${esc(x.component.name)}</strong><small>${Number(x.component.stats.capacity||0)} mAh · ${Number(x.component.stats.wired||0)}W wired · ${Number(x.component.stats.wireless||0)}W wireless</small></span><b>${x.id===s.batteryId?'Currently installed':'Select'}</b></button>`).join('')||'<p class="muted small">No compatible batteries configured.</p>'}</div></div><div class="sim-info-foot"><button class="btn" data-battery-close>Cancel</button></div></section>`;
+   document.body.appendChild(layer);const close=()=>layer.remove();layer.querySelectorAll('[data-battery-close]').forEach(b=>b.onclick=close);layer.addEventListener('click',e=>{if(e.target===layer)close()});
+   layer.querySelectorAll('[data-use-battery]').forEach(btn=>btn.onclick=()=>{const cid=btn.dataset.useBattery,chosen=comp(cid);if(!chosen)return;s.batteryId=cid;s.batteryDesignCapacity=Number(chosen.stats.capacity||4000);s.batteryCapacity=s.batteryDesignCapacity;s.batteryRemaining=s.batteryCapacity;s.batteryLostMah=0;s.batteryCycleProgress=0;s.batteryCycleCount=0;s.chargingMode=null;s.chargeCompleted=false;s.chargingMinutes=0;s.activeUseMinutes=0;s.activeAppId=null;s.powerOn=true;saveQuiet();close();openPlaySession(sessionId)});
+  }
+
+  root.querySelector('#statusCard').onclick=()=>{if(s.powerOn){s.powerOn=false;s.activeAppId=null}else if(s.batteryRemaining>0){s.powerOn=true;if(!s.chargingMode){s.chargeCompleted=false;s.activeUseMinutes=0}}else alert('Battery is empty. Tap Battery to charge.');saveQuiet();renderSession()};
+  root.querySelectorAll('[data-open-app]').forEach(btn=>btn.onclick=()=>{let a=s.installedApps[Number(btn.dataset.openApp)];if(!a||!s.powerOn||pct()<=0)return;s.activeAppId=a.appId;s.appHeatElapsedMinutes=0;s.appHeatTargetReached=false;saveQuiet();renderSession()});
+  root.querySelectorAll('[data-uninstall]').forEach(btn=>btn.onclick=()=>{let i=Number(btn.dataset.uninstall),a=s.installedApps[i];if(a&&!a.builtIn&&confirm(`Uninstall ${a.name}?`)){s.installedApps.splice(i,1);saveQuiet();renderSession()}});
+  update();
+ };
+ function showInstallPicker(){
+  let layer=document.createElement('div');layer.className='component-picker-layer';layer.innerHTML=`<section class="component-picker"><div class="picker-head"><div><div class="eyebrow">APP LIBRARY</div><h3>Install an app</h3><p class="muted small">${left().toFixed(2)} GB available</p></div><button class="btn" data-close>✕</button></div><div class="picker-content" id="installPicker"></div></section>`;
+  root.appendChild(layer);let content=layer.querySelector('#installPicker'),close=()=>layer.remove();layer.querySelector('[data-close]').onclick=close;layer.addEventListener('click',e=>{if(e.target===layer)close()});
+  let ids=new Set(s.installedApps.map(a=>a.appId));content.innerHTML=data.appBrands.filter(b=>(b.apps||[]).length).map(b=>`<div class="panel"><h4>${esc(b.name)}</h4><div class="picker-component-list">${b.apps.map(a=>{let z=Number(a.storageCost||0),already=ids.has(a.id),fits=z<=left();return `<button class="picker-component" data-install="${esc(a.id)}" ${already||!fits?'disabled':''}><span><strong>${esc(a.name)}</strong><small>${z.toFixed(2)} GB · ${already?'Already installed':fits?'Available':'Not enough storage'}</small></span><b>${already?'Installed':fits?'Install ＋':'Unavailable'}</b></button>`}).join('')}</div></div>`).join('')||'<div class="empty">No apps available.</div>';
+  content.querySelectorAll('[data-install]').forEach(btn=>btn.onclick=()=>{let f=allApps().find(x=>x.app.id===btn.dataset.install);if(!f)return;let z=Number(f.app.storageCost||0);if(z>left()){alert('Not enough free storage.');return}s.installedApps.push({appId:f.app.id,brandId:f.brand.id,name:f.app.name,description:f.app.description||'',storageCost:z,batteryConsumptionPerMinute:Number(f.app.batteryConsumptionPerMinute||0),maxBatteryConsumptionPerMinute:Number(f.app.maxBatteryConsumptionPerMinute??f.app.batteryConsumptionPerMinute??0),requirements:(f.app.requirements||[]).map(r=>({...r})),builtIn:false});saveQuiet();close();renderSession()});
+ }
+ function showChargingPicker(){
+  const charging=!!s.chargingMode;
+  const wired=Number(battery.wired||0),wireless=Number(battery.wireless||0);
+  const layer=document.createElement('div');layer.className='component-picker-layer';
+  layer.innerHTML=`<section class="component-picker"><div class="picker-head"><div><div class="eyebrow">BATTERY</div><h3>${charging?'Charging controls':'Start charging'}</h3><p class="muted small">${charging?`Currently charging via ${s.chargingMode}.`:'Choose a supported charging method.'}</p></div><button class="btn" data-close>✕</button></div><div class="picker-component-list">${charging?'<button class="picker-component" id="stopCharging"><span><strong>Stop charging</strong><small>Disconnect the charger and keep the current battery level.</small></span><b>Stop</b></button>':''}${!charging&&wired>0?`<button class="picker-component" data-charge="wired"><span><strong>Wired charging</strong><small>${wired} W · based on battery specification</small></span><b>Start</b></button>`:''}${!charging&&wireless>0?`<button class="picker-component" data-charge="wireless"><span><strong>Wireless charging</strong><small>${wireless} W · based on battery specification</small></span><b>Start</b></button>`:''}${!charging&&wired<=0&&wireless<=0?'<p class="muted small">No wired or wireless charging wattage is configured for this phone.</p>':''}</div></section>`;
+  root.appendChild(layer);const close=()=>layer.remove();layer.querySelector('[data-close]').onclick=close;layer.addEventListener('click',e=>{if(e.target===layer)close()});
+  const stop=layer.querySelector('#stopCharging');if(stop)stop.onclick=()=>{s.chargingMode=null;s.chargeCompleted=false;saveQuiet();close();renderSession()};
+  layer.querySelectorAll('[data-charge]').forEach(btn=>btn.onclick=()=>{if(s.batteryRemaining>=s.batteryCapacity){alert('The battery is already full.');return}s.chargingMode=btn.dataset.charge;s.chargingMinutes=0;s.chargeCompleted=false;s.powerOn=true;s.activeUseMinutes=0;saveQuiet();close();renderSession()});
+ }
+ renderSession();
+ window.__phoneFoundrySimTimer=setInterval(()=>{let a=active();
+  // 1 real second = 1 in-game minute. Charging and use happen simultaneously.
+  if(s.chargingMode){
+   const watts=s.chargingMode==='wireless'?Number(battery.wireless||0):Number(battery.wired||0);
+   s.chargingMinutes+=1;
+   const capacity=Math.max(1,Number(s.batteryCapacity)||5000),percent=Math.max(0,Number(s.batteryRemaining)||0)/capacity;
+   const wattFactor=watts>0?45/watts:Infinity,capacityFactor=capacity/5000;
+   const fastStageMinutes=40*capacityFactor*wattFactor,slowStageMinutes=25*capacityFactor*wattFactor;
+   const gained=percent<.8?(capacity*.8/fastStageMinutes):(capacity*.2/slowStageMinutes);
+   if(s.powerOn&&a){advanceAppTemperature(a,watts);}
+   else{s.temperatureC=Math.max(0,s.temperatureC+.035*(watts/45)-(s.temperatureC-22)*.025);s.appHeatElapsedMinutes=0;s.appHeatTargetReached=false;}
+   const base=s.powerOn?(a?Number(phone?.activeBatteryConsumptionPerMinute??1):Number(phone?.standbyBatteryConsumptionPerMinute??0)):0;
+   const appDrain=(s.powerOn&&a)?getTemperatureAdjustedAppConsumption(a,s.temperatureC):0;
+   const drain=Math.max(0,base+appDrain);
+   s.batteryRemaining=Math.max(0,Math.min(capacity,s.batteryRemaining+gained-drain));
+   if(s.powerOn&&s.batteryRemaining>0)s.activeUseMinutes+=1;
+   s.batteryCycleProgress+=drain/Math.max(1,s.batteryDesignCapacity);
+   while(s.batteryCycleProgress>=1){s.batteryCycleProgress-=1;s.batteryCycleCount+=1;const loss=Math.max(0,Number(battery.cycleLossMah??1.5));s.batteryLostMah+=loss;s.batteryCapacity=Math.max(0,s.batteryCapacity-loss);s.batteryRemaining=Math.min(s.batteryRemaining,s.batteryCapacity)}
+   if(s.batteryRemaining<=0){s.powerOn=false;s.activeAppId=null}
+   if(s.batteryRemaining>=s.batteryCapacity){s.batteryRemaining=s.batteryCapacity;s.chargingMode=null;s.chargeCompleted=true}
+  }else if(s.powerOn&&s.batteryRemaining>0){
+   s.activeUseMinutes+=1;
+   if(a)advanceAppTemperature(a);
+   else{s.temperatureC=Math.max(0,s.temperatureC-(s.temperatureC-22)*.035);s.appHeatElapsedMinutes=0;s.appHeatTargetReached=false;}
+   let base=a?Number(phone?.activeBatteryConsumptionPerMinute??1):Number(phone?.standbyBatteryConsumptionPerMinute??0),appDrain=a?getTemperatureAdjustedAppConsumption(a,s.temperatureC):0;const drain=Math.max(0,base+appDrain);s.batteryRemaining=Math.max(0,s.batteryRemaining-drain);
+   s.batteryCycleProgress+=drain/Math.max(1,s.batteryDesignCapacity);
+   while(s.batteryCycleProgress>=1){s.batteryCycleProgress-=1;s.batteryCycleCount+=1;const loss=Math.max(0,Number(battery.cycleLossMah??1.5));s.batteryLostMah+=loss;s.batteryCapacity=Math.max(0,s.batteryCapacity-loss);s.batteryRemaining=Math.min(s.batteryRemaining,s.batteryCapacity)}
+   if(s.batteryRemaining<=0){s.powerOn=false;s.activeAppId=null}
+  }else{
+   // Powered-off phones cool gradually toward 0°C; temperature is not clamped to the old 30°C baseline.
+   s.temperatureC=Math.max(0,s.temperatureC-.12);s.appHeatElapsedMinutes=0;s.appHeatTargetReached=false;
+  }
+  saveQuiet();update()
+ },1000);
+}
+const appPresets={
+ Camera:[
+  ['processing','Processor · Processing Power','25','points'],['cameraOpt','Processor · Camera Optimization','30','points'],['efficiency','Processor · Power Efficiency','20','points'],['rendering','Processor · Rendering Power','20','points'],['ram','RAM capacity','4','GB'],
+  ['rearMain_mp','Rear Main · Megapixels','12','MP'],['rearMain_sensorSize','Rear Main · Sensor size','1/2.0','inch format',false],['ultrawide_mp','Rear Ultra-wide · Megapixels','8','MP'],['telephoto_mp','Rear Telephoto · Megapixels','8','MP'],['front_mp','Front · Megapixels','8','MP']
+ ],
+ 'Social Media':[['processing','Processor · Processing Power','15','points'],['rendering','Processor · Rendering Power','15','points'],['cameraOpt','Processor · Camera Optimization','15','points'],['efficiency','Processor · Power Efficiency','20','points'],['ram','RAM capacity','4','GB'],['storage','Available storage capacity','2','GB']],
+ Game:[['processing','Processor · Processing Power','40','points'],['rendering','Processor · Rendering Power','45','points'],['efficiency','Processor · Power Efficiency','25','points'],['ram','RAM capacity','8','GB'],['refresh','Display · Refresh rate','60','Hz'],['storage','Available storage capacity','5','GB']]
+};
+function appForm(b,aid){
+ const old=aid?(b.apps||[]).find(a=>a.id===aid):null;
+ const catalog=[
+  {group:'Processor',items:[
+   ['processing','Processing Power','points'],['rendering','Rendering Power','points'],
+   ['cameraOpt','Camera Optimization','points'],['ai','AI Processing','points'],['efficiency','Power Efficiency','points']
+  ]},
+  {group:'Display',items:[
+   ['display_size','Screen Size','inches'],
+   ['refresh','Refresh Rate','Hz'],['brightness','Peak Brightness','nits']
+  ]},
+  {group:'Camera',items:[
+   ['rearMain_mp','Rear Main · Megapixels','MP'],
+   ['ultrawide_mp','Rear Ultra-wide · Megapixels','MP'],
+   ['telephoto_mp','Rear Telephoto · Megapixels','MP'],
+   ['periscope_mp','Rear Periscope · Megapixels','MP'],
+   ['macro_mp','Rear Macro · Megapixels','MP'],
+   ['depth_mp','Rear Depth · Megapixels','MP'],
+   ['monochrome_mp','Rear Monochrome · Megapixels','MP'],
+   ['front_mp','Front · Megapixels','MP']
+  ]},
+  {group:'Memory & Storage',items:[['ram','RAM Capacity','GB'],['storage','Storage Capacity','GB']]},
+  {group:'Battery',items:[['battery_capacity','Battery Capacity','mAh'],['wired','Wired Charging','W'],['wireless','Wireless Charging','W']]}
+ ];
+ const current=old?.requirements||appPresets[old?.name]||[];
+ const byKey=Object.fromEntries(current.map(r=>[r.key,r]));
+ let index=0;
+ const sections=catalog.map(section=>{
+  const rows=section.items.map(([key,label,unit])=>{
+   const saved=byKey[key],i=index++;
+   const val=saved?.value??'';
+   return `<div class="field full app-req-row" style="padding:10px 12px;border:1px solid #303d50;border-radius:10px;margin:5px 0"><label style="display:block;margin:0 0 8px">${esc(label)}</label><div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:130px"><input name="req_value_${i}" value="${esc(val)}" placeholder="Leave blank if not required"></div><span class="muted small" style="min-width:65px">${esc(unit)}</span><label class="small" style="display:flex;align-items:center;gap:5px;white-space:nowrap"><input type="checkbox" name="req_higher_${i}" ${saved?.mustBeOrHigher===true?'checked':''} style="width:auto"> Must be or higher</label></div><input type="hidden" name="req_key_${i}" value="${esc(key)}"><input type="hidden" name="req_label_${i}" value="${esc(label)}"><input type="hidden" name="req_unit_${i}" value="${esc(unit)}"></div>`;
+  }).join('');
+  return `<details open class="field full" style="border:1px solid #344257;border-radius:12px;padding:10px 12px;margin:8px 0"><summary style="cursor:pointer;font-weight:700;padding:4px">${esc(section.group)}</summary><div style="margin-top:8px">${rows}</div></details>`;
+ }).join('');
+ const template=`<div class="form-grid">${fieldHtml('App name','name',old?.name||'','e.g. Photo Studio')}${fieldHtml('Storage cost (GB)','storageCost',old?.storageCost??'0.5','e.g. 0.5','number')}${fieldHtml('Normal battery consumption per simulated minute (mAh)','batteryConsumptionPerMinute',old?.batteryConsumptionPerMinute??'0','e.g. 25','number')}${fieldHtml('Maximum battery consumption per simulated minute (mAh)','maxBatteryConsumptionPerMinute',old?.maxBatteryConsumptionPerMinute??old?.batteryConsumptionPerMinute??'0','e.g. 50','number')}<div class="field full"><p class="muted small">Normal consumption applies when the phone is cool. As temperature rises, consumption increases gradually toward the maximum rate. One simulated minute equals one real-world second in Play Mode.</p></div><div class="field full"><label>Description (optional)</label><input name="description" value="${esc(old?.description||'')}" placeholder="What does this app do?"></div><div class="field full"><label>Device requirements</label><p class="muted small">Enter a value only for specifications this app needs. Leave a field blank and that stat will not matter. Tick “Must be or higher” to require at least this value; unticked requirements can fall short with reduced performance.</p>${sections}</div></div>`;
+ openModal(old?'Edit app':'Create app',template,fd=>{
+  const name=(fd.get('name')||'').trim();if(!name){alert('Please enter an app name.');return false}
+  const requirements=[];
+  let i=0;
+  for(const section of catalog)for(const [key,label,unit] of section.items){
+   const value=(fd.get(`req_value_${i}`)||'').trim();
+   if(value)requirements.push({key,label,unit,value,mustBeOrHigher:fd.getAll(`req_higher_${i}`).length>0});
+   i++;
+  }
+  const drain=(fd.get('batteryConsumptionPerMinute')||'0').trim();const maxDrain=(fd.get('maxBatteryConsumptionPerMinute')||drain||'0').trim();
+  if(!Number.isFinite(Number(drain))||Number(drain)<0||!Number.isFinite(Number(maxDrain))||Number(maxDrain)<0){alert('Battery consumption values must be non-negative numbers.');return false}
+  if(Number(maxDrain)<Number(drain)){alert('Maximum battery consumption cannot be lower than normal consumption.');return false}
+  const app={id:old?.id||id(),name,description:(fd.get('description')||'').trim(),storageCost:(fd.get('storageCost')||'0').trim(),batteryConsumptionPerMinute:drain,maxBatteryConsumptionPerMinute:maxDrain,requirements};
+  if(old)Object.assign(old,app);else{if(!b.apps)b.apps=[];b.apps.push(app)}
+  save();render();
+ });
+}
+
+// App battery drain model for Build Mode. Temperatures at/below 35°C use
+// normal drain; 35–45°C ramps linearly; 45°C and above use the configured max.
+const APP_DRAIN_TEMP_NORMAL_C=35;
+const APP_DRAIN_TEMP_MAX_C=45;
+function getTemperatureAdjustedAppConsumption(app,temperatureC){
+ const normal=Math.max(0,Number(app?.batteryConsumptionPerMinute)||0);
+ const maximum=Math.max(normal,Number(app?.maxBatteryConsumptionPerMinute??normal)||0);
+ const progress=Math.min(1,Math.max(0,(Number(temperatureC)-APP_DRAIN_TEMP_NORMAL_C)/(APP_DRAIN_TEMP_MAX_C-APP_DRAIN_TEMP_NORMAL_C)));
+ return normal+(maximum-normal)*progress;
+}
+
+function labelFor(type,key){return (types[type]||[]).find(x=>x.k===key)?.l||key}
+
+function componentForm(b,cid){
+ const old=cid?b.components.find(c=>c.id===cid):null;
+ // Sensible starter specifications for a typical modern smartphone component.
+ // These are editable defaults, not locked values or required specifications.
+ const defaults={
+  'Display':{size:'6.7',resolution:'2400 × 1080',refresh:'120',panel:'AMOLED',brightness:'2000'},
+  'Processor':{processing:'50',rendering:'50',cameraOpt:'50',ai:'50',efficiency:'50'},
+  'Camera Sensor':{cameraType:'Rear (Main)',mp:'50',sensorSize:'1/1.56"'},
+  'Battery':{capacity:'5000',wired:'45',wireless:'15',cycleLossMah:'1.5'},
+  'RAM':{capacity:'8'},
+  'Storage':{capacity:'128',additionalCost:'0'},
+  'Other':{value:''}
+ };
+ const starterValues=type=>({...defaults[type]});
+ const options=Object.keys(types).map(t=>`<option value="${esc(t)}" ${(old?.type||'Display')===t?'selected':''}>${esc(t)}</option>`).join('');
+ const statsFields=(type,values={})=>{const merged={...starterValues(type),...values};return (types[type]||[]).map(f=>fieldHtml(f.u?`${f.l} (${f.u})`:f.l,f.k,merged[f.k]??'',`Enter ${f.l.toLowerCase()}`,f.t==='number'?'number':f.t==='select'?'select':'text',f.options||[])).join('')+(type==='Storage'?fieldHtml('Additional cost (USD)','additionalCost',merged.additionalCost??'0','e.g. 50','number'):'')};
+ const initialType=old?.type||'Display';
+ openModal(old?'Edit component':'Create component',
+ `<div class="form-grid"><div class="field"><label>Component type</label><select name="type" id="componentType">${options}</select></div>${fieldHtml('Component name','name',old?.name||'','e.g. QS-9000')}<div class="field full"><label>Specifications</label><div class="form-grid" id="componentStats">${statsFields(initialType,old?.stats||{})}</div></div></div>`,
+ fd=>{const name=(fd.get('name')||'').trim(),type=fd.get('type');if(!name){alert('Please enter a component name.');return false}
+ const stats={};for(const f of types[type])stats[f.k]=(fd.get(f.k)||'').trim();if(type==='Storage')stats.additionalCost=(fd.get('additionalCost')||'0').trim();
+ if(old){old.name=name;old.type=type;old.stats=stats}else b.components.push({id:id(),name,type,stats});
+ save();render();});
+ const modal=$('#editorModal'),select=modal.querySelector('#componentType'),stats=modal.querySelector('#componentStats');
+ select.addEventListener('change',()=>{stats.innerHTML=statsFields(select.value,starterValues(select.value))});
+}
+render();
+</script>
+</body></html>
